@@ -1,0 +1,1661 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>향기살이 자기주도학습관</title>
+  
+  <!-- 카카오톡 / SNS 공유 썸네일 메타태그 -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://jagijudo.com/">
+  <meta property="og:title" content="향기살이 자기주도학습관">
+  <meta property="og:description" content="5분 예습 1분 복습으로 행복한 학습활동을 영위하세요">
+  <meta property="og:image" content="https://hyangysary.pages.dev/thumbnail.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+
+  <!-- 트위터 카드 -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="향기살이 자기주도학습관">
+  <meta name="twitter:description" content="5분 예습 1분 복습으로 행복한 학습활동을 영위하세요">
+  <meta name="twitter:image" content="https://hyangysary.pages.dev/thumbnail.png">
+
+  <!-- 카카오 JavaScript SDK 공식 스크립트 -->
+  <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js" crossorigin="anonymous"></script>
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", "Noto Sans KR", sans-serif; background: #f8fafc; color: #1e293b; padding-bottom: 70px; line-height: 1.5; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+    
+    /* 상단 네비게이션 & 심볼 로고 */
+    nav { background: #fff; border-bottom: 1px solid #e2e8f0; height: 56px; display: flex; align-items: center; position: sticky; top: 0; z-index: 100; }
+    .nav-box { display: flex; justify-content: space-between; width: 100%; align-items: center; }
+    .nav-quote { font-size: 0.95rem; font-weight: 700; color: #1e293b; letter-spacing: -0.3px; white-space: nowrap; }
+    .btn-download { display: inline-flex; align-items: center; gap: 4px; color: #1F3A2E; font-size: 0.8rem; font-weight: 700; text-decoration: none; padding: 6px 12px; border: 1px solid #D7E3D9; border-radius: 6px; transition: all 0.15s ease; background: #F1F6F1; white-space: nowrap; }
+    .btn-download:hover { background: #E4EEE6; color: #1F3A2E; }
+    .btn-download .btn-txt-short { display: none; }
+
+    /* 상단 브랜드 배너 */
+    .top-banner-wrap { width: 100%; max-width: 1080px; margin: 16px auto 0; padding: 0 16px; }
+    .banner-container { width: 100%; aspect-ratio: 1080 / 200; border-radius: 12px; overflow: hidden; position: relative; background: linear-gradient(135deg, #1B3D2D 0%, #24503B 100%); display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(36, 80, 59,0.15); }
+    .banner-content { position: relative; z-index: 2; text-align: center; color: #ffffff; padding: 0 20px; }
+    .banner-content h1 { font-size: 2.1rem; font-weight: 800; letter-spacing: -1px; margin-bottom: 8px; text-shadow: 0 2px 6px rgba(0,0,0,0.3); }
+    .banner-content p { font-size: 1.05rem; font-weight: 500; opacity: 0.95; letter-spacing: -0.3px; text-shadow: 0 1px 4px rgba(0,0,0,0.3); word-break: keep-all; }
+
+    /* 상단 대분류 메인 탭바 & 언더라인 인디케이터 */
+    .main-nav-bar { 
+      width: 100%;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid #e2e8f0; 
+      position: sticky; 
+      top: 56px; 
+      z-index: 90; 
+      margin-top: 16px; 
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.03); 
+    }
+
+    .main-nav-inner { 
+      display: flex; 
+      align-items: center;
+      justify-content: center;
+      gap: 16px; 
+      position: relative;
+      width: 100%;
+      max-width: 920px; 
+      margin-left: auto !important;
+      margin-right: auto !important;
+      padding: 0 24px; 
+      scrollbar-width: none; 
+      transform: translateZ(0);
+    }
+    .main-nav-inner::-webkit-scrollbar { display: none; }
+
+    .main-tab-btn { 
+      flex-shrink: 0;
+      background: transparent; 
+      border: none; 
+      color: #64748b; 
+      padding: 16px 22px; 
+      font-size: 0.95rem; 
+      font-weight: 600; 
+      letter-spacing: -0.2px;
+      cursor: pointer; 
+      white-space: nowrap; 
+      transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1); 
+      display: inline-flex; 
+      align-items: center; 
+      gap: 7px; 
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      outline: none;
+      border-radius: 8px;
+    }
+
+    .main-tab-btn:hover { color: #1e293b; background: rgba(241, 245, 249, 0.6); }
+    .main-tab-btn.active { color: #24503B; font-weight: 800; background: transparent; }
+
+    .nav-indicator {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      height: 3.5px; 
+      background: #24503B;
+      border-radius: 4px 4px 0 0;
+      box-shadow: 0 -2px 8px rgba(36, 80, 59, 0.35);
+      transition: left 0.3s cubic-bezier(0.25, 1, 0.5, 1), width 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .tab-section { display: none; padding-top: 10px; }
+    .tab-section.active-sec { display: block; }
+
+    .hero { background: #fff; border-bottom: 1px solid #e2e8f0; padding: 22px 0 16px; text-align: center; border-radius: 12px; margin-top: 12px; }
+    .hero h2 { font-size: 1.25rem; margin-bottom: 6px; color: #0f172a; word-break: keep-all; }
+    .hero p { font-size: 0.84rem; color: #475569; word-break: keep-all; }
+    
+    .sec { padding: 16px 0 0 0; }
+    .title { text-align: center; margin-bottom: 14px; }
+    .title h2 { font-size: 1.2rem; }
+    .title p { font-size: 0.78rem; color: #64748b; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px; }
+    .card h3 { font-size: 0.9rem; margin-bottom: 4px; }
+    .card p { font-size: 0.78rem; color: #475569; word-break: keep-all; }
+
+    .cushion-sec { padding: 10px 0 20px; }
+    .cushion-card { position: relative; border-radius: 14px; overflow: hidden; background: #ffffff; border: 1px solid #e2e8f0; box-shadow: 0 4px 14px rgba(0,0,0,0.06); aspect-ratio: 16 / 9; max-height: 440px; margin: 0 auto; }
+    .cushion-img { width: 100%; height: 100%; object-fit: cover; object-position: center 25%; display: block; }
+    
+    .cushion-hotspot { position: absolute; left: 50%; top: 84%; transform: translate(-50%, -50%); width: 220px; height: 40px; border-radius: 20px; display: flex; align-items: center; justify-content: center; text-decoration: none; background: rgba(36, 80, 59, 0.35); border: 1.5px solid rgba(255, 255, 255, 0.95); box-shadow: 0 0 12px rgba(36, 80, 59, 0.5); cursor: pointer; transition: all 0.2s ease; backdrop-filter: blur(3px); z-index: 10; animation: pulseGlow 2s infinite; }
+    .cushion-hotspot:hover { background: rgba(36, 80, 59, 0.55); border-color: #ffffff; transform: translate(-50%, -50%) scale(1.04); }
+    .cushion-hotspot span { color: #ffffff; font-size: 0.78rem; font-weight: 700; letter-spacing: -0.3px; text-shadow: 0 1px 3px rgba(0,0,0,0.6); display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+
+    @keyframes pulseGlow {
+      0% { box-shadow: 0 0 0 0 rgba(36, 80, 59, 0.6); }
+      70% { box-shadow: 0 0 0 10px rgba(36, 80, 59, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(36, 80, 59, 0); }
+    }
+
+    .tabs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 12px; }
+    .tab { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px 2px; font-size: 0.8rem; font-weight: bold; color: #475569; cursor: pointer; text-align: center; transition: background 0.15s ease; }
+    .tab.active { background: #24503B; color: #fff; border-color: #24503B; }
+    
+    .bar { background: #F1F6F1; border: 1px solid #D7E3D9; border-radius: 8px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .bar h3 { font-size: 0.9rem; color: #1F3A2E; }
+    .bar span { background: #fff; color: #24503B; padding: 3px 8px; border-radius: 4px; font-size: 0.72rem; font-weight: bold; white-space: nowrap; }
+    
+    .q-item { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; margin-bottom: 8px; transition: border 0.15s ease; }
+    .q-item.warn { border-color: #ef4444; background: #fef2f2; }
+    .q-tag { font-size: 0.68rem; font-weight: bold; padding: 2px 6px; border-radius: 4px; margin-right: 6px; white-space: nowrap; }
+    .tag-blue { background: #E4EEE6; color: #1F3A2E; }
+    .tag-amber { background: #fef3c7; color: #92400e; }
+    .q-txt { font-size: 0.84rem; font-weight: bold; word-break: keep-all; }
+    
+    .radios { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin-top: 8px; padding-top: 8px; border-top: 1px solid #f1f5f9; text-align: center; }
+    .radios label { cursor: pointer; display: flex; flex-direction: column; align-items: center; padding: 6px 2px; border-radius: 6px; transition: background 0.15s ease; }
+    .radios label:hover { background: #f1f5f9; }
+    .radios input { width: 17px; height: 17px; cursor: pointer; accent-color: #24503B; }
+    .radios span { font-size: 0.72rem; color: #64748b; margin-top: 4px; font-weight: bold; }
+    
+    .btn-submit { width: 100%; background: #24503B; color: #fff; padding: 22px 30px; border: none; border-radius: 12px; font-size: 1.15rem; font-weight: 800; cursor: pointer; box-shadow: 0 4px 14px rgba(36, 80, 59,0.25); transition: all 0.2s ease; }
+    .btn-submit:hover { background: #1B3D2D; transform: translateY(-2px); }
+
+    .result { background: #fff; border: 2px solid #B9CDBF; border-radius: 12px; padding: 22px 18px; text-align: center; margin-top: 10px; margin-bottom: 8px; display: none; box-shadow: 0 4px 12px rgba(36, 80, 59,0.08); }
+    .tip-box { margin-top: 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 14px; text-align: left; }
+    .tip-title { font-size: 0.82rem; font-weight: 700; color: #1F3A2E; margin-bottom: 4px; }
+    .tip-desc { font-size: 0.82rem; color: #475569; line-height: 1.5; word-break: keep-all; }
+
+    .btn-kakao-chat { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; max-width: 360px; margin: 16px auto 0; background: #FEE500; color: #191919; padding: 12px 18px; border: none; border-radius: 10px; font-size: 0.9rem; font-weight: 800; text-decoration: none; cursor: pointer; box-shadow: 0 3px 8px rgba(0,0,0,0.08); }
+
+    .gate-card { background: #fff; border: 2px dashed #3E7A5C; border-radius: 14px; padding: 32px 20px; text-align: center; margin: 20px 0; }
+    .gate-icon { font-size: 2.4rem; margin-bottom: 8px; }
+    .gate-title { font-size: 1.15rem; font-weight: 800; color: #1F3A2E; margin-bottom: 8px; }
+    .gate-desc { font-size: 0.86rem; color: #475569; line-height: 1.6; max-width: 600px; margin: 0 auto 18px; word-break: keep-all; }
+
+    .change-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px 14px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03); }
+    .change-card h3 { font-size: 0.96rem; color: #0f172a; margin-bottom: 6px; font-weight: 700; line-height: 1.4; word-break: keep-all; }
+    .change-card p { font-size: 0.82rem; color: #64748b; line-height: 1.5; margin-bottom: 12px; word-break: keep-all; }
+    .change-btn-grid { display: grid; grid-template-columns: 1fr; gap: 6px; }
+    .change-opt-btn { background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; font-size: 0.78rem; font-weight: 700; color: #334155; cursor: pointer; line-height: 1.35; text-align: left; word-break: keep-all; transition: all 0.15s ease; }
+    .change-opt-btn.active-choice { background: #24503B !important; color: #ffffff !important; border-color: #24503B !important; font-weight: 800; box-shadow: 0 3px 8px rgba(36, 80, 59, 0.28); }
+    .change-feedback-box { display: none; margin-top: 10px; font-size: 0.8rem; font-weight: 700; color: #1F3A2E; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 10px 12px; line-height: 1.5; word-break: keep-all; border-left: 3px solid #10b981; }
+
+    .promise-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 22px 18px; text-align: center; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04); word-break: keep-all; margin: 12px 0; }
+    .badge-brand { font-size: 0.82rem; font-weight: 800; color: #065f46; background-color: #d1fae5; border: 1px solid #a7f3d0; padding: 5px 14px; border-radius: 20px; display: inline-block; margin-bottom: 10px; }
+    .promise-title { font-size: 1.02rem; font-weight: 700; color: #1e293b; line-height: 1.6; margin-bottom: 10px; }
+    .highlight-workbook { color: #047857; font-weight: 800; text-decoration: underline; text-decoration-color: #f59e0b; text-decoration-thickness: 3px; text-underline-offset: 4px; }
+    .bottom-banner-card { width: 100%; border-radius: 14px; overflow: hidden; border: 1px solid #e2e8f0; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05); background: #ffffff; margin-bottom: 20px; }
+    .bottom-banner-img { width: 100%; height: auto; display: block; object-fit: cover; }
+
+    .bgm-control-wrap { position: fixed; bottom: 22px; right: 20px; z-index: 900; display: flex; align-items: center; background: #ffffff; border: 1.5px solid #D7E3D9; border-radius: 30px; padding: 4px 8px 4px 10px; box-shadow: 0 4px 16px rgba(36, 80, 59, 0.18); transition: all 0.25s ease; user-select: none; }
+    .bgm-control-wrap:hover { box-shadow: 0 6px 20px rgba(36, 80, 59, 0.25); border-color: #B9CDBF; }
+    .bgm-control-wrap.playing { background: #24503B; border-color: #24503B; }
+    .bgm-toggle-btn { background: transparent; border: none; outline: none; display: inline-flex; align-items: center; gap: 6px; font-size: 0.76rem; font-weight: 700; color: #1F3A2E; cursor: pointer; padding: 4px 6px; }
+    .bgm-control-wrap.playing .bgm-toggle-btn { color: #ffffff; }
+    .bgm-icon { font-size: 0.95rem; }
+    .bgm-control-wrap.playing .bgm-icon { animation: spin 3.5s linear infinite; }
+    @keyframes spin { 100% { transform: rotate(360deg); } }
+
+    .bgm-vol-slider-wrap { display: flex; align-items: center; gap: 6px; max-width: 0; opacity: 0; overflow: hidden; transition: max-width 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease, margin 0.3s ease; margin-left: 0; }
+    .bgm-control-wrap:hover .bgm-vol-slider-wrap,
+    .bgm-control-wrap:focus-within .bgm-vol-slider-wrap { max-width: 130px; opacity: 1; margin-left: 6px; margin-right: 4px; }
+    .vol-icon { font-size: 0.72rem; color: #64748b; }
+    .bgm-control-wrap.playing .vol-icon { color: #E4EEE6; }
+    .vol-range-input { -webkit-appearance: none; appearance: none; width: 72px; height: 4px; background: #e2e8f0; border-radius: 4px; outline: none; cursor: pointer; }
+    .bgm-control-wrap.playing .vol-range-input { background: rgba(255, 255, 255, 0.35); }
+    .vol-range-input::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 13px; height: 13px; border-radius: 50%; background: #24503B; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.25); cursor: pointer; }
+    .bgm-control-wrap.playing .vol-range-input::-webkit-slider-thumb { background: #fff; border-color: #1B3D2D; }
+
+    footer.site-footer { text-align: center; line-height: 1.8; color: #4b5563; font-size: 0.8rem; padding: 24px 16px; border-top: 1px solid #e5e7eb; background: #fff; }
+    .video-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.88); z-index: 9999; justify-content: center; align-items: center; backdrop-filter: blur(5px); }
+    .video-modal-content { position: relative; width: 90%; max-width: 920px; aspect-ratio: 16 / 9; background: #000; border-radius: 12px; overflow: hidden; }
+    .btn-modal-close { position: absolute; top: 12px; right: 14px; background: rgba(0, 0, 0, 0.65); color: #fff; border: 1px solid rgba(255, 255, 255, 0.3); font-size: 26px; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; z-index: 20; display: flex; align-items: center; justify-content: center; }
+
+    @media (max-width: 768px) {
+      .main-nav-bar { top: 50px; margin-top: 8px; }
+      .main-nav-inner { 
+        justify-content: flex-start !important; 
+        overflow-x: auto; 
+        -webkit-overflow-scrolling: touch; 
+        padding: 0 8px; 
+        scroll-padding: 0 8px; 
+      }
+      .main-tab-btn { font-size: 0.8rem; padding: 11px 12px; min-height: 42px; gap: 4px; }
+      .nav-indicator { height: 2.5px; }
+
+      .banner-container { aspect-ratio: auto; min-height: 120px; padding: 14px 10px; }
+      .banner-content h1 { font-size: 1.35rem; }
+      .banner-content p { font-size: 0.8rem; }
+      .grid-3 { grid-template-columns: 1fr; }
+      .tabs { grid-template-columns: repeat(3, 1fr); }
+      .btn-submit { padding: 18px 20px; font-size: 1.05rem; }
+
+      .change-card { padding: 15px 12px; margin-bottom: 12px; }
+      .change-card h3 { font-size: 0.88rem; margin-bottom: 4px; }
+      .change-card p { font-size: 0.77rem; line-height: 1.45; margin-bottom: 10px; }
+      .change-opt-btn { padding: 10px 8px; font-size: 0.75rem; }
+
+      #comprehensiveReport { padding: 16px 12px !important; margin-top: 14px !important; }
+      #comprehensiveReport h3 { font-size: 0.98rem !important; }
+      #comprehensiveReport p { font-size: 0.78rem !important; }
+
+      .bgm-vol-slider-wrap { display: none !important; }
+      .bgm-control-wrap { bottom: 16px; right: 14px; padding: 6px 12px; }
+      .bgm-toggle-btn { font-size: 0.72rem; padding: 0; }
+    }
+  </style>
+  <!-- ================= ejgjd와 같은 '착착 노트' 밝은 초록 테마 (이 블록을 지우면 이전 모양) ================= -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700;900&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style id="ej-theme">
+    /* 한 가지 초록 계열로 통일 · 채도 낮춤 · 그림자는 반투명 */
+    :root { --ink:#1E3D2B; --green:#2F8A57; --green-d:#277549; --tint:#EDF7F0; --tint2:#D8EEDF; --line:#E0ECE4;
+            --paper:#FCFCF9; --text:#2E3833; --muted:#5E6E64; --soft-shadow:rgba(47,138,87,.16); --hl:rgba(47,138,87,.2);
+            --gap:22px; }
+    body { background: var(--paper); color: var(--text); font-family: "Noto Sans KR", -apple-system, "Malgun Gothic", sans-serif; }
+    h1, h2, .title h2, .hero h2, .gate-title, .promise-title, .br-intro-hero h2 { font-family: "Noto Serif KR", serif; letter-spacing: -0.02em; }
+
+    /* 머리글 */
+    nav { background: rgba(252,252,249,.94); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+    .nav-quote { font-family: "Noto Serif KR", serif; color: var(--ink); }
+    .btn-download { border-radius: 999px; border-color: var(--line); color: var(--ink); background: #fff; }
+    .btn-download:hover { background: var(--tint); color: var(--ink); }
+    #headerLoginBtn { background: var(--green) !important; border-color: var(--green) !important; color: #fff !important; }
+
+    /* 간판 (본사 화면만 — 지점 웹자보는 학원 사진 그대로) */
+    body:not(.is-branch-site) .banner-container {
+      background: linear-gradient(135deg, #379563 0%, #2B8452 100%);
+      border: none; border-radius: 16px;
+      box-shadow: 0 16px 36px -14px rgba(47,138,87,.45);
+    }
+    body:not(.is-branch-site) .banner-content { color: #fff; }
+    body:not(.is-branch-site) .banner-content h1 { font-family: "Noto Serif KR", serif; font-weight: 900; color: #fff; text-shadow: none; font-size: 2.3rem; }
+    body:not(.is-branch-site) .banner-content p { color: #fff; text-shadow: none; font-weight: 600; }
+    body:not(.is-branch-site) .banner-content p span.hl { color: #1F6B43; background: #fff; border-radius: 6px; padding: 2px 8px; font-weight: 800; }
+    .hl { background: linear-gradient(transparent 60%, var(--hl) 60%); padding: 0 .1em; }
+    .banner-eyebrow { display: block; font-size: .72rem; letter-spacing: .22em; font-weight: 800; color: #DDF4E5; margin-bottom: 8px; }
+    body.is-branch-site .banner-eyebrow { display: none; }
+    body.is-branch-site .banner-content h1 { font-family: "Noto Serif KR", serif; }
+
+    /* 메인 탭바 */
+    .main-nav-bar { background: rgba(252,252,249,.94); border-bottom: 1px solid var(--line); box-shadow: none; }
+    .main-tab-btn { color: var(--muted); font-weight: 600; }
+    .main-tab-btn:hover { color: var(--ink); background: var(--tint); }
+    .main-tab-btn.active { color: var(--green); font-weight: 800; }
+    .nav-indicator { background: var(--green); box-shadow: none; height: 3px; }
+
+    /* 자기주도학습 탭 — 블록 사이 간격 통일 */
+    .hero { background: transparent; border: none; padding: 26px 0 10px; }
+    .hero h2 { font-size: 1.45rem; color: var(--ink); }
+    .hero p { color: var(--muted); }
+    .title h2 { font-size: 1.35rem; color: var(--ink); }
+    .title p { color: var(--green); font-weight: 700; letter-spacing: .02em; }
+    .card { border-color: var(--line); border-radius: 12px; }
+    .grid-3 { counter-reset: daily; gap: var(--gap); margin-bottom: var(--gap); }
+    .grid-3 > .card { counter-increment: daily; background: #fff; border: 1px solid var(--line); border-top: 3px solid var(--green) !important;
+                      border-radius: 4px 4px 12px 12px; padding: 20px 18px; box-shadow: 0 8px 22px -14px var(--soft-shadow); }
+    .grid-3 > .card::before { content: "0" counter(daily); display: block; font-family: "Noto Serif KR", serif; font-weight: 900; font-size: 1.55rem; color: #5FB07F; line-height: 1; margin-bottom: 8px; }
+    .grid-3 > .card h3 { color: var(--ink); font-size: .98rem; }
+    .grid-3 > .card:nth-child(1) { background: #F3FAF5; border-color: #DCEFE2; border-top-color: #4FA374 !important; }
+    .grid-3 > .card:nth-child(2) { background: #FFFBEF; border-color: #F4EAC9; border-top-color: #E2BE55 !important; }
+    .grid-3 > .card:nth-child(3) { background: #FEF6F2; border-color: #F5E0D6; border-top-color: #E39272 !important; }
+    .grid-3 > .card:nth-child(1)::before { color: #6DB68B; }
+    .grid-3 > .card:nth-child(2)::before { color: #D4AE44; }
+    .grid-3 > .card:nth-child(3)::before { color: #DD8C6C; }
+    #tabSec0 > .sec[style*="padding-top"] { padding-top: 0 !important; }
+    #vocaEntry { max-width: 782px; margin: 0 auto; background: var(--tint) !important; color: var(--ink) !important; border: 1px solid var(--tint2);
+                 box-shadow: 0 8px 22px -14px var(--soft-shadow) !important; border-radius: 14px !important; transition: background .2s; }
+    #vocaEntry:hover { background: var(--tint2) !important; }
+    #vocaEntry b { color: var(--ink); }
+    #vocaEntry span[style*="opacity"] { opacity: 1 !important; color: var(--muted); }
+    #vocaEntry span[style*="font-weight:900"] { color: var(--green); }
+    .cushion-sec { padding: var(--gap) 0 0; }
+    .cushion-card { border-color: var(--line); border-radius: 14px; box-shadow: 0 12px 30px -16px rgba(36,64,47,.25); }
+    .cushion-hotspot { background: rgba(255,255,255,.82); border: 1px solid rgba(255,255,255,.95); width: 240px; height: 44px; border-radius: 999px;
+                       animation: none; box-shadow: 0 6px 18px -6px rgba(0,0,0,.25); backdrop-filter: blur(6px); }
+    .cushion-hotspot:hover { background: rgba(255,255,255,.95); transform: translate(-50%, -50%) scale(1.03); }
+    .cushion-hotspot span { color: var(--ink); text-shadow: none; font-size: .82rem; }
+
+    /* 진단·결과·버튼 공통 */
+    .tab { background: #fff; border-color: var(--line); color: var(--muted); border-radius: 8px; }
+    .tab.active { background: var(--green); border-color: var(--green); color: #fff; }
+    .bar { background: var(--tint); border-color: var(--line); }
+    .bar h3 { color: var(--ink); font-family: "Noto Serif KR", serif; }
+    .bar span { color: var(--green); border: 1px solid var(--line); }
+    .q-item { border-color: var(--line); }
+    .radios input { accent-color: var(--green); }
+    .btn-submit { background: var(--green); box-shadow: 0 10px 24px -12px rgba(63,127,94,.45); border-radius: 12px; }
+    .btn-submit:hover { background: var(--green-d); }
+    .change-opt-btn.active-choice { background: var(--green) !important; border-color: var(--green) !important; box-shadow: none !important; }
+    .result { border-color: var(--tint2); box-shadow: 0 10px 26px -14px var(--soft-shadow); }
+    .gate-card { border-color: #B9D4C3; background: #fff; }
+    .change-card, .promise-card, .bottom-banner-card { border-color: var(--line); }
+    .promise-card, .bottom-banner-card { box-shadow: 0 10px 26px -16px var(--soft-shadow); }
+    .promise-text-wrap { margin-top: var(--gap) !important; margin-bottom: var(--gap) !important; padding: 0 !important; }
+    .promise-card { margin: 0; }
+    .bottom-banner-card { margin-bottom: 28px; }
+    body > footer[style] [style*="#fde68a"], body > footer[style] [style*="#FDE68A"], body > footer[style] [style*="#fcd34d"] { color: #E3F5E9 !important; }
+    .badge-brand { color: var(--green); background: var(--tint); border-color: var(--tint2); }
+    .highlight-workbook { color: var(--ink); text-decoration: none; background: linear-gradient(transparent 60%, var(--hl) 60%); }
+
+    /* 배경음악 버튼 */
+    .bgm-control-wrap { border-color: var(--line); box-shadow: 0 4px 14px var(--soft-shadow); }
+    .bgm-control-wrap.playing { background: var(--green); border-color: var(--green); }
+
+    /* 아래 띠 (푸터) — 같은 초록의 짙은 톤 */
+    body > footer[style] { background-color: #2F8A57 !important; }
+    body > footer[style] a:not([style*="background"]) { color: #F2FBF5 !important; }
+    body > footer[style] a[style*="background:#ffffff"] { background: #fff !important; color: var(--ink) !important; }
+    body > footer[style] #partner { background: transparent !important; border: 1px solid rgba(255,255,255,.38) !important; box-shadow: none; }
+    body > footer[style] #partner a[style*="transparent"] { border-width: 1px !important; border-color: rgba(255,255,255,.55) !important; }
+
+    @media (max-width: 768px) {
+      body:not(.is-branch-site) .banner-content h1 { font-size: 1.55rem; }
+      .banner-eyebrow { font-size: .62rem; letter-spacing: .16em; }
+      .hero h2 { font-size: 1.2rem; }
+      :root { --gap: 16px; }
+    }
+  
+    /* 공지 팝업 — 같은 초록 톤 */
+    #notice-popup { font-family: "Noto Sans KR", sans-serif !important; border-radius: 16px !important; border: 1px solid #E0ECE4;
+                    box-shadow: 0 24px 60px -20px rgba(30,61,43,.35) !important; }
+    #notice-popup #popup-title { font-family: "Noto Serif KR", serif; color: #1E3D2B !important; letter-spacing: -0.02em; }
+    #notice-popup #popup-content { color: #4A5650 !important; }
+    #notice-popup button[onclick="closePopup()"] { background: #2F8A57 !important; border-radius: 999px !important; padding: 9px 20px !important; }
+    #notice-popup button[onclick="closePopup()"]:hover { background: #277549 !important; }
+  </style>
+</head>
+<body>
+
+  <!-- 배경음악 오디오 -->
+  <audio id="bgmAudio" src="bgm.mp3" loop preload="auto"></audio>
+
+  <!-- 상단 네비게이션 -->
+  <nav>
+    <div class="container nav-box">
+      <span class="nav-quote">미래를 위한 가장 지혜로운 준비</span>
+      <a href="guide.pdf" download class="btn-download">
+        <span class="btn-txt-long">📥 착착Check책 Guidebook</span>
+        <span class="btn-txt-short">📥 가이드북</span>
+      </a>
+    </div>
+  </nav>
+
+  <!-- 메인 브랜드 배너 -->
+  <div class="top-banner-wrap">
+    <div class="banner-container">
+      <div class="banner-content">
+        <span class="banner-eyebrow">DAILY SELF-DIRECTED LEARNING</span>
+        <h1>향기살이 자기주도학습관</h1>
+        <p><span class="hl">5분 예습 1분 복습으로 행복한 학습활동을 영위하세요</span></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 대분류 5대 메인 탭바 -->
+  <div class="main-nav-bar">
+    <div class="main-nav-inner" id="mainNavInner">
+      <button type="button" class="main-tab-btn active" onclick="switchMainTab(0)">📘 자기주도학습</button>
+      <button type="button" class="main-tab-btn" onclick="switchMainTab(1)">📊 자가진단</button>
+      <button type="button" class="main-tab-btn" onclick="switchMainTab(2)">📈 변화진단</button>
+      <button type="button" class="main-tab-btn" onclick="switchMainTab(3)">✒️ AI 글쓰기</button>
+      <button type="button" class="main-tab-btn" onclick="switchMainTab(4)">💬 상담문의</button>
+      <div class="nav-indicator" id="navIndicator"></div>
+    </div>
+  </div>
+
+  <div class="container" style="max-width: 860px;">
+
+    <!-- [TAB 0] 자기주도학습 -->
+    <div id="tabSec0" class="tab-section active-sec">
+      <header class="hero">
+        <h2>"AI 시대 창의적인 글쓰기가 경쟁력입니다."✒️</h2>
+        <p>향기살이 자기주도학습관은 독서할 시간을 만들어줍니다.</p>
+      </header>
+
+      <section class="sec">
+        <div class="title">
+          <h2>Daily 3대 핵심 영역 & 심화 트랙</h2>
+          <p>5분 예습 ➔ 몰입 수업 ➔ 1분 복습의 선순환</p>
+        </div>
+        <div class="grid-3">
+          <div class="card" style="border-top:3px solid #10b981;">
+            <h3>🔎 키워드 설정</h3>
+            <p>수업 직전 5분 동안 키워드 설정과 낯선 어휘를 탐구</p>
+          </div>
+          <div class="card" style="border-top:3px solid #24503B;">
+            <h3>👍 키워드 조정</h3>
+            <p>몰입과 함께 키워드 조정이 이루어집니다.</p>
+          </div>
+          <div class="card" style="border-top:3px solid #f59e0b;">
+            <h3>‼️ 키워드 확정</h3>
+            <p>1분 연상과 키워드 확정 → 모닝노트 찬스</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 영단어 스피드 암기 입구 -->
+      <section class="sec" style="padding-top:0">
+        <a id="vocaEntry" href="/voca" style="display:flex; align-items:center; gap:14px; text-decoration:none; background:linear-gradient(135deg,#24503B,#1B3D2D); color:#fff; border-radius:18px; padding:18px 20px; box-shadow:0 8px 20px rgba(36, 80, 59,.25);">
+          <span style="font-size:2rem;">⚡</span>
+          <span style="flex:1;">
+            <b style="display:block; font-size:1.05rem;">영단어 스피드 암기</b>
+            <span style="font-size:0.82rem; opacity:.9;">📌 기억의 못(3개씩 순간 암기) → 독해 → 🔨 기억의 못 다지기(영↔한) · 내 교재 사진·내 메모로도</span>
+          </span>
+          <span style="font-weight:900;">시작 ›</span>
+        </a>
+      </section>
+
+      <section class="cushion-sec">
+        <div class="cushion-card">
+          <img src="banner.jpg" alt="자기주도학습이란" class="cushion-img">
+          <a href="javascript:void(0);" onclick="openVideoModal()" class="cushion-hotspot" title="5분 예습 1분 복습 영상 보기">
+            <span>▶ 5분 예습 1분 복습 바로가기</span>
+          </a>
+        </div>
+      </section>
+    </div>
+
+    <!-- [TAB 1] 자가진단 (5단계 동물별 30문항 심층 진단) -->
+    <div id="tabSec1" class="tab-section">
+      <section class="sec">
+        <div class="title">
+          <h2>단계별 역량 자가진단</h2>
+          <p>자신에게 맞는 단계를 선택하여 솔직하게 진단해 보세요.</p>
+        </div>
+
+        <div class="tabs">
+          <button type="button" class="tab active" onclick="setStage(0)" id="t0">1단계: 올챙이<br>(10문항)</button>
+          <button type="button" class="tab" onclick="setStage(1)" id="t1">2단계: 병아리<br>(15문항)</button>
+          <button type="button" class="tab" onclick="setStage(2)" id="t2">3단계: 돌고래<br>(20문항)</button>
+          <button type="button" class="tab" onclick="setStage(3)" id="t3">4단계: 진돗개<br>(25문항)</button>
+          <button type="button" class="tab" onclick="setStage(4)" id="t4">5단계: 독수리<br>(30문항)</button>
+          <a href="https://brunch.co.kr/@han3100" target="_blank" rel="noopener noreferrer" class="tab" style="background:green; color:#ffffff; text-decoration:none; display:flex; flex-direction:column; align-items:center; justify-content:center; font-weight:bold; border-color:#ff6f0f;">
+             향기살이<span style="font-size:0.7rem; font-weight:normal;">브런치</span>
+          </a>
+        </div>
+
+        <div class="bar">
+          <h3 id="barTitle">1단계: 올챙이 (기초 정렬 & 최소 저항)</h3>
+          <span id="barBadge">10문항 (만점 50점)</span>
+        </div>
+        
+        <form id="evalForm" onsubmit="calcScore(event)">
+          <div id="qWrap"></div>
+          <button type="submit" id="btnSub" class="btn-submit">1단계 올챙이 (10문항) 채점하기</button>
+        </form>
+
+        <div id="resBox" class="result">
+          <div id="scoreTxt" style="font-size:1.6rem; font-weight:bold; color:#24503B; margin-bottom:6px;">0점</div>
+          <div id="msgTxt" style="font-size:0.92rem; color:#1e293b; line-height:1.6; word-break:keep-all;"></div>
+          
+          <div class="tip-box" id="tipBox">
+            <div class="tip-title" id="tipTitle">📌 실천 가이드</div>
+            <div class="tip-desc" id="tipDesc"></div>
+          </div>
+
+          <div style="margin-top:16px;">
+            <button type="button" onclick="switchMainTab(2)" style="background:#059669; color:#fff; border:none; padding:12px 20px; border-radius:8px; font-weight:700; cursor:pointer; font-size:0.9rem; width:100%; max-width:360px;">
+              📈 실천 후 변화진단 기록하러 가기
+            </button>
+          </div>
+
+          <a href="https://open.kakao.com/o/pXW5rbSi" target="_blank" rel="noopener noreferrer" class="btn-kakao-chat">
+            진솔한 자기평가를 응원합니다. <br> 고민이 있거나 힘들 때 터치하세요.
+          </a>
+
+          <div style="margin-top: 10px;">
+            <button type="button" onclick="resetDiagnosis()" style="background: none; border: 1px solid #cbd5e1; color: #64748b; padding: 8px 16px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer;">
+              🔄 진단 기록 초기화 (처음부터 다시 하기)
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- [TAB 2] 변화진단 (단계별 트랙 맞춤형 5단계 변화도 진단 및 교차 분석) -->
+    <div id="tabSec2" class="tab-section">
+      <section class="sec">
+        <div class="title">
+          <h2>실천 후 변화진단</h2>
+          <p>내 학습 단계(동물 캐릭터)에 맞춘 실천 변화도를 5단계로 정밀하게 추적합니다.</p>
+        </div>
+
+        <!-- 자가진단 미완료 상태 안내 배너 -->
+        <div id="gateBeforeNotice" class="gate-card">
+          <div class="gate-icon">⚠️</div>
+          <div class="gate-title">자기단계의 자가진단이 먼저 진행되어야 합니다!</div>
+          <div class="gate-desc">
+            '변화진단'은 <strong>[자가진단]</strong>을 통해 현재 자신의 단계를 명확히 진단하고 루틴을 실천한 후 진행하는 과정입니다. 기준 점수 없이 변화를 측정하면 올바른 피드백을 얻기 어렵습니다.
+          </div>
+          <button type="button" onclick="switchMainTab(1)" class="btn-submit" style="max-width:320px; padding:14px; font-size:0.95rem;">
+            👉 먼저 내 단계 자가진단하기
+          </button>
+        </div>
+
+        <!-- 자가진단 완료 시 해금 -->
+        <div id="gateAfterContent" style="display:none;">
+          <div style="background:#F1F6F1; border:1px solid #D7E3D9; border-radius:10px; padding:12px; margin-bottom:12px; text-align:center;">
+            <span style="font-weight:700; color:#1F3A2E; font-size:0.85rem;">✔️ 현재 기록된 자가진단 단계 및 점수: </span>
+            <strong id="gatePassedScore" style="color:#24503B; font-size:0.98rem;">0점</strong>
+            <p style="font-size:0.75rem; color:#64748b; margin-top:2px;">내 단계 특성에 맞춘 변화 문항을 5단계로 솔직하게 진단해 보세요.</p>
+            
+            <button type="button" onclick="resetDiagnosis()" style="margin-top: 6px; background: #ffffff; border: 1px solid #D7E3D9; color: #1F3A2E; padding: 5px 12px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; cursor: pointer;">
+              🔄 이전 기록 지우고 다시 자가진단하기
+            </button>
+          </div>
+
+          <!-- 동적으로 렌더링되는 단계별 맞춤형 변화진단 컨테이너 -->
+          <div id="changeEvalContainer"></div>
+
+          <!-- 종합 리포트 -->
+          <div id="comprehensiveReport" class="change-card" style="display:none; border:2px solid #24503B; text-align:center; margin-top: 20px;">
+            <span style="background:#E4EEE6; color:#1F3A2E; font-size:0.72rem; font-weight:800; padding:4px 10px; border-radius:16px; display:inline-block; margin-bottom:8px;">🌟 실천 변화 종합 리포트 & 교차 분석 코칭</span>
+            <h3 id="reportTitle" style="font-size:1.05rem; color:#0f172a; margin-bottom:6px;"></h3>
+            <p id="reportSummary" style="font-size:0.8rem; color:#475569; line-height:1.55; word-break:keep-all; margin-bottom:12px;"></p>
+            
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:10px; text-align:left; margin-bottom:14px;">
+              <div style="font-size:0.76rem; font-weight:700; color:#1F3A2E; margin-bottom:3px;">📌 맞춤형 실천 코칭 피드백</div>
+              <div id="reportActionTip" style="font-size:0.76rem; color:#334155; line-height:1.5; word-break:keep-all;"></div>
+            </div>
+
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-bottom:10px;">
+              <button type="button" onclick="shareKakaoReport()" style="background:#FEE500; color:#191919; border:none; border-radius:8px; padding:10px 8px; font-size:0.78rem; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:5px; box-shadow:0 2px 6px rgba(0,0,0,0.06);">
+                카톡으로 결과 공유
+              </button>
+              <button type="button" onclick="copyReportText()" style="background:#f1f5f9; color:#1e293b; border:1px solid #cbd5e1; border-radius:8px; padding:10px 8px; font-size:0.78rem; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:5px;">
+                📋 결과 복사하기
+              </button>
+            </div>
+
+            <a href="https://open.kakao.com/o/pXW5rbSi" target="_blank" rel="noopener noreferrer" class="btn-kakao-chat" style="margin-top:0; padding:11px 14px; font-size:0.82rem;">
+              💬 리포트 결과를 바탕으로 1:1 맞춤 코칭 상담
+            </a>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- [TAB 3] AI 글쓰기 클리닉 -->
+    <div id="tabSec3" class="tab-section">
+      <section class="sec">
+        <div class="card" style="border: 2px solid #D7E3D9; border-radius: 12px; padding: 20px; background: #ffffff;">
+          <div style="text-align: center; margin-bottom: 14px;">
+            <h3 style="font-size: 1.15rem; color: #1F3A2E; font-weight: 800;">✒️ AI 자기주도 글쓰기 클리닉</h3>
+            <p style="font-size: 0.8rem; color: #64748b; margin-top: 2px;">작성한 글을 입력하면 맞춤법과 문맥을 교정하고 1:1 피드백을 드립니다.</p>
+          </div>
+
+          <textarea id="writingInput" rows="6" maxlength="1000" placeholder="교정받고 싶은 글이나 나의 생각을 여기에 적어보세요. (10자~1,000자)" style="width: 100%; border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px; font-size: 0.85rem; line-height: 1.6; resize: vertical; font-family: inherit; outline: none;"></textarea>
+          <p style="margin: 6px 0 0; font-size: 0.72rem; color: #94a3b8; line-height: 1.5; word-break: keep-all;">※ 글은 AI(구글 Gemini)로 보내 교정하고 저장하지 않아요. 이름·연락처 같은 개인정보는 쓰지 마세요.</p>
+          
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px;">
+            <span id="charCount" style="font-size: 0.74rem; color: #94a3b8;">0 / 1,000자</span>
+            <button type="button" id="btnClinic" onclick="runClinic()" style="background: #24503B; color: #fff; border: none; border-radius: 8px; padding: 8px 18px; font-size: 0.85rem; font-weight: 700; cursor: pointer;">교정 및 피드백 받기</button>
+          </div>
+
+          <div id="clinicLoading" style="display: none; text-align: center; font-size: 0.82rem; color: #24503B; font-weight: 700; margin-top: 12px;">
+            ⏳ 글을 분석하고 맞춤 피드백을 생성하는 중입니다.
+          </div>
+          <div id="clinicError" style="display: none; text-align: center; font-size: 0.82rem; color: #ef4444; font-weight: 700; margin-top: 10px;"></div>
+
+          <div id="clinicResult" style="display: none; margin-top: 16px; border-top: 1px dashed #e2e8f0; padding-top: 14px;">
+            <div style="background: #F1F6F1; border: 1px solid #D7E3D9; border-radius: 8px; padding: 12px; margin-bottom: 12px;">
+              <div style="font-size: 0.82rem; font-weight: 800; color: #1F3A2E; margin-bottom: 4px;">💡 코치 피드백</div>
+              <div id="resFeedback" style="font-size: 0.82rem; color: #1F3A2E; line-height: 1.5; word-break: keep-all;"></div>
+            </div>
+
+            <div style="margin-bottom: 12px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                <span style="font-size: 0.82rem; font-weight: 700; color: #0f172a;">교정된 글</span>
+                <button type="button" onclick="copyClinicText()" style="background: none; border: none; color: #24503B; font-size: 0.74rem; cursor: pointer; text-decoration: underline;">복사하기</button>
+              </div>
+              <div id="resFixedText" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; font-size: 0.82rem; color: #1e293b; line-height: 1.6; white-space: pre-wrap;"></div>
+            </div>
+
+            <div id="resCorrectionsWrap">
+              <div style="font-size: 0.8rem; font-weight: 700; color: #475569; margin-bottom: 6px;">주요 교정 포인트</div>
+              <div id="resCorrectionsList" style="display: grid; gap: 6px;"></div>
+              <p style="margin-top: 10px; font-size: 0.72rem; color: #94a3b8; line-height: 1.5; word-break: keep-all;">※ AI 교정은 참고용이에요. 어색하거나 처음 보는 표현은 국어사전이나 선생님께 한 번 더 확인해 보세요.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- [TAB 4] 상담문의 -->
+    <div id="tabSec4" class="tab-section">
+      <section class="sec">
+        <div class="card" style="padding: 24px 20px; border-radius: 14px; margin-bottom: 16px; border: 1px solid #D7E3D9; background: #ffffff;">
+          <div style="text-align: center; margin-bottom: 20px;">
+            <h2 style="font-size: 1.25rem; color: #1F3A2E; margin-bottom: 6px;">💬 1:1 학습 상담 및 코칭 문의</h2>
+            <p style="font-size: 0.84rem; color: #64748b; word-break: keep-all;">
+              진단 결과에 대한 궁금증, 자녀의 자기주도학습 습관 형성 고민을 편안하게 남겨주세요.
+            </p>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 22px;">
+            <a href="https://open.kakao.com/o/pXW5rbSi" target="_blank" rel="noopener noreferrer" class="btn-kakao-chat" style="margin: 0; width: 100%; max-width: none; font-size: 0.88rem; padding: 12px 10px;">
+              카톡 1:1 오픈채팅
+            </a>
+            <a href="https://blog.naver.com/hyangysary" target="_blank" rel="noopener noreferrer" style="display: flex; align-items: center; justify-content: center; gap: 6px; background: #03C75A; color: white; padding: 12px 10px; border-radius: 10px; font-size: 0.88rem; font-weight: 800; text-decoration: none; box-shadow: 0 3px 8px rgba(255, 111, 15, 0.2);">
+                네이버 블로그 <br>자기주도학습관
+            </a>
+          </div>
+
+          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px 16px;">
+            <h3 style="font-size: 0.98rem; color: #0f172a; margin-bottom: 12px;">✉️ 이메일로 상세 상담 접수하기</h3>
+            
+            <form id="contactEmailForm" action="https://formspree.io/f/xvgqkved" method="POST" onsubmit="handleContactSubmit(event)">
+              <input type="hidden" name="_to" value="hyangysary@gmail.com">
+              <input type="hidden" name="_subject" value="[향기살이 자기주도학습관] 새로운 상담 문의가 도착했습니다">
+
+              <div style="margin-bottom: 10px;">
+                <label style="display: block; font-size: 0.78rem; font-weight: 700; color: #475569; margin-bottom: 4px;">이름 / 학생 학년</label>
+                <input type="text" name="name" required placeholder="예: 홍길동 (중2 학부모)" style="width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.84rem; outline: none; background: #fff;">
+              </div>
+
+              <div style="margin-bottom: 10px;">
+                <label style="display: block; font-size: 0.78rem; font-weight: 700; color: #475569; margin-bottom: 4px;">답변받을 연락처 또는 이메일</label>
+                <input type="text" name="reply_contact" required placeholder="010-0000-0000 또는 email@example.com" style="width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.84rem; outline: none; background: #fff;">
+              </div>
+
+              <div style="margin-bottom: 12px;">
+                <label style="display: block; font-size: 0.78rem; font-weight: 700; color: #475569; margin-bottom: 4px;">상담 및 고민 내용</label>
+                <textarea name="message" rows="4" required placeholder="진단 점수나 현재 겪고 있는 공부 습관 고민을 적어주세요." style="width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.84rem; line-height: 1.5; outline: none; resize: vertical; background: #fff;"></textarea>
+              </div>
+
+              <button type="submit" id="btnSendMail" style="width: 100%; background: #24503B; color: #ffffff; border: none; border-radius: 8px; padding: 14px; font-size: 0.95rem; font-weight: 800; cursor: pointer;">
+                📩메일로 문의하기 <br>hyangysary@gmail.com 
+              </button>
+            </form>
+            
+            <div id="mailSuccessMsg" style="display: none; margin-top: 10px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; padding: 12px; border-radius: 6px; font-size: 0.82rem; text-align: center; font-weight: 700;">
+              ✨ 상담 메일이 성공적으로 전송되었습니다!
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- [공통 하단 배너 영역] -->
+    <div id="commonBottomWrap" style="margin-top: 10px;">
+      <section class="promise-text-wrap" style="margin-bottom: 12px;">
+        <div class="promise-card" style="padding-bottom: 18px !important;">
+          <span class="badge-brand"><h2>어느 누구도 대신 해주지 않습니다!</h2></span>
+          <h3 class="promise-title">
+            향기살이 자기주도학습관 단계별 역량 자가진단은<br>
+            <span class="highlight-workbook">착착Check책 체크리스트</span>와 호응하여<br>
+            자신의 잠재력을 일깨우고 자존감을 높입니다.
+          </h3>
+          <div class="promise-sub" style="margin-bottom: 0 !important;">
+            미루지 않고 지금 바로 실천하려는 결심이 아주 훌륭합니다.<br>멋진 다짐이 행동으로 옮겨지길 응원합니다!
+          </div>
+        </div>
+      </section>
+
+      <section class="bottom-banner-wrap">
+        <div class="bottom-banner-card">
+          <img src="banner2.jpg" alt="향기살이 자기주도학습관 학생 배너" class="bottom-banner-img">
+        </div>
+      </section>
+    </div>
+
+  </div> <!-- container 끝 -->
+
+  <!-- ================= [Footer: 가운데 이름 + 필수 표시 한 줄] ================= -->
+  <footer style="background-color:#24503B; color:#ffffff; padding:40px 16px; font-size:12px;">
+    <div style="max-width:1080px; margin:0 auto; text-align:center;">
+      <h3 style="font-size:24px; font-weight:900; color:#ffffff; margin:0 0 14px;">향기살이 자기주도학습관</h3>
+      <div style="display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:6px 12px; font-size:12px; color:#D7E3D9;">
+        <span id="footerCopy">© 2026 주식회사 향기살이. All rights reserved.</span>
+        <span>·</span>
+        <a href="/privacy" style="color:#ffffff; font-weight:800; text-decoration:underline;">개인정보처리방침</a>
+        <span>·</span>
+        <a href="https://open.kakao.com/o/pXW5rbSi" target="_blank" rel="noopener noreferrer" style="color:#fcd34d; font-weight:800; text-decoration:none;">카톡 1:1 상담 ↗</a>
+        <span>·</span>
+        <a href="javascript:void(0)" onclick="switchMainTab(4); window.scrollTo({top:0, behavior:'smooth'});" style="color:#ffffff; font-weight:700; text-decoration:underline;">상담문의</a>
+        <span>·</span>
+        <a href="javascript:void(0)" onclick="var d=document.getElementById('jgBizInfo'); d.style.display = d.style.display==='none' ? 'block' : 'none';" style="color:#D7E3D9; text-decoration:underline;">사업자 정보 ▾</a>
+      </div>
+      <div id="jgBizInfo" style="display:none; margin-top:12px; font-size:11.5px; color:#D7E3D9; line-height:1.8; word-break:keep-all;">
+        상호 주식회사 향기살이 · 대표 한민 · 사업자등록번호 371-86-04159<br>
+        주소 부산시 진구 중앙대로 666번길 50 더샵센트럴스타 e동 1604호 · 이메일 <a href="#" onclick="return hsMail(this.textContent, '')" style="color:inherit; text-decoration:underline; cursor:pointer;">hyangysary<span>@</span>gmail.com</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 동영상 모달 -->
+  <div id="videoModal" class="video-modal" onclick="closeModalOnBg(event)">
+    <div class="video-modal-content">
+      <button type="button" class="btn-modal-close" onclick="closeVideoModal()">×</button>
+      <video id="nativeVideo" src="intro.mp4" controls playsinline style="width:100%; height:100%; object-fit:contain; background:#000;">
+        브라우저가 동영상 재생을 지원하지 않습니다.
+      </video>
+    </div>
+  </div>
+
+  <!-- BGM 컨트롤러 -->
+  <div class="bgm-control-wrap" id="bgmControlWrap">
+    <button id="bgmToggleBtn" onclick="toggleBgm(event)" class="bgm-toggle-btn" title="배경음악 ON/OFF">
+      <span class="bgm-icon" id="bgmIcon">🍵</span>
+      <span id="bgmText">심연 Abyss BGM</span>
+    </button>
+    <div class="bgm-vol-slider-wrap" onclick="event.stopPropagation();">
+      <span class="vol-icon" id="volIcon">🔊</span>
+      <input type="range" id="volRange" class="vol-range-input" min="0" max="1" step="0.05" value="0.7" title="볼륨 조절" oninput="changeVolume(this.value)">
+    </div>
+  </div>
+
+  <!-- 통합 자바스크립트 및 진단/변화진단 로직 -->
+  <script>
+    if ('scrollRestoration' in history) {
+      history.scrollRestoration = 'manual';
+    }
+
+    var KAKAO_KEY = 'fb39d53bf48f12d5df4fb3cf47cd5c28';
+    if (window.Kakao && !window.Kakao.isInitialized()) {
+      window.Kakao.init(KAKAO_KEY);
+    }
+
+    function moveIndicator(targetBtn) {
+      var indicator = document.getElementById('navIndicator');
+      var navInner = document.getElementById('mainNavInner');
+      if (!indicator || !targetBtn || !navInner) return;
+
+      requestAnimationFrame(function() {
+        var btnLeft = targetBtn.offsetLeft;
+        var btnWidth = targetBtn.offsetWidth;
+        if (btnWidth > 0) {
+          indicator.style.left = btnLeft + "px";
+          indicator.style.width = btnWidth + "px";
+        }
+      });
+    }
+
+    var hasCompletedDiagnosis = false;
+
+    function switchMainTab(tabIdx, skipScroll) {
+      var buttons = document.querySelectorAll('.main-tab-btn');
+      var activeBtn = null;
+
+      buttons.forEach(function(btn, i) {
+        if (i === tabIdx) {
+          btn.classList.add('active');
+          activeBtn = btn;
+          btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        } else {
+          btn.classList.remove('active');
+        }
+      });
+
+      if (activeBtn) moveIndicator(activeBtn);
+
+      for (var i = 0; i < 5; i++) {
+        var sec = document.getElementById('tabSec' + i);
+        if (sec) {
+          if (i === tabIdx) sec.classList.add('active-sec');
+          else sec.classList.remove('active-sec');
+        }
+      }
+
+      if (tabIdx === 2) {
+        updateChangeDiagnosisGateUI();
+        renderTierChangeDiagnosisForm();
+      }
+
+      var commonWrap = document.getElementById('commonBottomWrap');
+      if (commonWrap) {
+        if (tabIdx === 1 || (tabIdx === 2 && hasCompletedDiagnosis)) {
+          commonWrap.style.display = 'none';
+        } else {
+          commonWrap.style.display = 'block';
+        }
+      }
+
+      try {
+        localStorage.setItem('hyang_active_tab', tabIdx);
+      } catch(e) {}
+
+      if (!skipScroll) {
+        var navOffset = window.innerWidth <= 768 ? 95 : 110;
+        window.scrollTo({ top: navOffset, behavior: 'smooth' });
+      }
+    }
+
+    function updateChangeDiagnosisGateUI() {
+      var noticeEl = document.getElementById('gateBeforeNotice');
+      var contentEl = document.getElementById('gateAfterContent');
+      if (!noticeEl || !contentEl) return;
+
+      if (hasCompletedDiagnosis) {
+        noticeEl.style.display = 'none';
+        contentEl.style.display = 'block';
+      } else {
+        noticeEl.style.display = 'block';
+        contentEl.style.display = 'none';
+      }
+    }
+
+    var audio = document.getElementById('bgmAudio');
+    var bgmWrap = document.getElementById('bgmControlWrap');
+    var bgmText = document.getElementById('bgmText');
+    var volIcon = document.getElementById('volIcon');
+    var isBgmPlaying = false;
+    var wasBgmPlayingBeforeVideo = false;
+
+    if (audio) audio.volume = 0.7;
+
+    function changeVolume(val) {
+      if (!audio) return;
+      var v = parseFloat(val);
+      audio.volume = v;
+      if (volIcon) {
+        if (v === 0) volIcon.innerText = "🔇";
+        else if (v < 0.4) volIcon.innerText = "🔉";
+        else volIcon.innerText = "🔊";
+      }
+    }
+
+    function startInitialBgm(e) {
+      // 영상 버튼·영상 창·음악 버튼을 누른 첫 클릭에서는 배경음악을 자동으로 켜지 않음 (영상과 겹침 방지)
+      var t = e && e.target;
+      if (t && t.closest && t.closest('.cushion-hotspot, #videoModal, #bgmControlWrap')) {
+        setTimeout(function () {
+          if (isBgmPlaying) return;
+          window.addEventListener('click', startInitialBgm, { once: true });
+          window.addEventListener('touchstart', startInitialBgm, { once: true });
+        }, 0);
+        return;
+      }
+      if (!isBgmPlaying && audio) {
+        audio.play().then(function() {
+          isBgmPlaying = true;
+          updateBgmUI(true);
+        }).catch(function(e) {});
+      }
+      window.removeEventListener('click', startInitialBgm);
+      window.removeEventListener('touchstart', startInitialBgm);
+    }
+    window.addEventListener('click', startInitialBgm, { once: true });
+    window.addEventListener('touchstart', startInitialBgm, { once: true });
+
+    function toggleBgm(e) {
+      if (e) e.stopPropagation();
+      if (!audio) return;
+      if (isBgmPlaying) {
+        audio.pause();
+        isBgmPlaying = false;
+        updateBgmUI(false);
+      } else {
+        audio.play().then(function() {
+          isBgmPlaying = true;
+          updateBgmUI(true);
+        });
+      }
+    }
+
+    function updateBgmUI(playing) {
+      if (!bgmWrap || !bgmText) return;
+      if (playing) {
+        bgmWrap.classList.add('playing');
+        bgmText.innerText = "심연 Abyss ON";
+      } else {
+        bgmWrap.classList.remove('playing');
+        bgmText.innerText = "심연 Abyss OFF";
+      }
+    }
+
+    var nativeVid = document.getElementById('nativeVideo');
+    function openVideoModal() {
+      if (isBgmPlaying && audio) {
+        wasBgmPlayingBeforeVideo = true;
+        audio.pause();
+        isBgmPlaying = false;
+        updateBgmUI(false);
+      } else {
+        wasBgmPlayingBeforeVideo = false;
+      }
+      document.getElementById('videoModal').style.display = 'flex';
+      if (nativeVid) {
+        nativeVid.load();
+        nativeVid.currentTime = 0;
+        nativeVid.play().catch(function() {});
+      }
+    }
+
+    function closeVideoModal() {
+      document.getElementById('videoModal').style.display = 'none';
+      if (nativeVid) nativeVid.pause();
+      if (wasBgmPlayingBeforeVideo && audio) {
+        audio.play().then(function() {
+          isBgmPlaying = true;
+          updateBgmUI(true);
+        });
+      }
+    }
+
+    function closeModalOnBg(e) {
+      if (e.target.id === 'videoModal') closeVideoModal();
+    }
+    if (nativeVid) {
+      nativeVid.addEventListener('ended', closeVideoModal);
+    }
+
+    // 🐾 1. 자가진단 5단계 동물 캐릭터별 30문항 DB
+    var Q_DB = [
+      "[자세] 머리는 척추 끝에 수직으로 두고 허리와 등받이 간격을 띄워 바르게 앉으려고 노력한다.",
+      "[수면] 수면 시간을 짝수 시간대(6시간/8시간)로 맞춰 규칙적인 기상 리듬을 지키려고 노력한다.",
+      "[환경] 공부 시작 전 책상 위를 깨끗이 치우고 불필요한 시선 분산을 차단하려고 노력한다.",
+      "[키워드설정] 수업 시작 전 5분 예습으로 키워드 설정을 하려고 노력한다.",
+      "[확장] 모르는 어휘가 나왔을 때 호기심 주머니에 적어둔다.",
+      "[키워드조정] 수업 중 키워드 조정을 하기 위해 노력한다.",
+      "[몰입] 수업 마치는 종소리가 빠르게 울리는 느낌이 든다.",
+      "[키워드확정] 1분 복습을 하려고 노력한다.",
+      "[모닝노트] 모닝노트 찬스를 활용하려고 노력한다.",
+      "[하루연상] 단위학습을 연결해서 연상하려고 노력한다.",
+      "[탐구] 5분 예습할 때 메모한 모르는 단어를 해결하려고 노력한다.",
+      "[조정] 수업 중 키워드 조정이 잘 되는 편이다.",
+      "[이해] 수업시간 이해도가 조금씩 나아지는 느낌이다.",
+      "[흐름] 선생님의 강의 흐름이 점점 익숙해지고 있다.",
+      "[연상력] 연상력을 키우는 훈련을 매일 1회 하려고 노력한다.",
+      "[골든타임] 1분 복습할 때 키워드 확정이 자연스러워졌다.",
+      "[연결학습] 한 주내 이어지는 과목이 조금씩 연결되고 있다.",
+      "[주간연결] 주간단위로 문제지를 풀며 무엇이 모르는 지를 알기 위해 노력한다.",
+      "[말하면서 공부하기] 입으로 말하면서 공부하려고 노력한다.",
+      "[모닝노트 찬스] 어려운 문제를 해결하는 시간을 마련한 것은 잘한 것으로 느껴진다.",
+      "[다이어리] 매일 짧은 글이라도 적도 나니 지난 시간을 연상하는 데 도움이 된다.",
+      "[반복과 자주] 반복과 자주보기가 한 번에 오래보기 보다 효율적인 것을 확실히 깨달았다.",
+      "[슬라이스 기법] 시간 쪼개기, 양 쪼개기가 매우 효율적이라는 것을 깨달았다.",
+      "[영단어스피드암기법] 영어 단어를 외우는 것이 어렵지 않게 되었다.",
+      "[기억소] 기억소 10개에 불특정 단어를 집어넣는 것이 어렵지 않다.",
+      "[순간 수면] 자유롭게 짧은 수면을 유도할 수 있다.",
+      "[매주 문제지 운영] 훨씬 효율적이고 다음 주의 연결학습을 돕기 때문에 빼먹지 않고 수행하고 있다.",
+      "[독서] 역사, 인문, 철학, 과학, 실용, 위인, 신화를 찾아서 읽는다.",
+      "[메타인지] 모르는 것을 뭔지를 계속 찾고 있고 알아내려고 애쓰고 있다.",
+      "[능동적 학습] 무엇을 해야 할 지 어떻게 해야 할 지를 안 이상 하지 않을 이유가 없다고 생각한다."
+    ];
+
+    var S_META = [
+      { name: "올챙이", title: "1단계: 올챙이 (기초 정렬 & 최소 저항)", count: 10, max: 50, cutHigh: 40, cutMid: 30, isFinal: false, lowTip: "기본에 충실하고 자세를 바로 잡고 주변을 정돈하세요." },
+      { name: "병아리", title: "2단계: 병아리 (몰입 경험 & 신기함)", count: 15, max: 75, cutHigh: 60, cutMid: 45, isFinal: false, lowTip: "기본에 충실하고 자세를 바로 잡고 주변을 정돈하세요." },
+      { name: "돌고래", title: "3단계: 돌고래 (이해 & 호기심)", count: 20, max: 100, cutHigh: 80, cutMid: 60, isFinal: false, lowTip: "수업 직후 1분 복습과 모닝노트 찬스 루틴을 우선적으로 챙겨보세요." },
+      { name: "진돗개", title: "4단계: 진돗개 (Smart & 꾸준함)", count: 25, max: 125, cutHigh: 100, cutMid: 75, isFinal: false, lowTip: "시간 쪼개기(슬라이스 기법)와 짧게 자주 반복하는 습관을 챙겨보세요." },
+      { name: "독수리", title: "5단계: 독수리 (High & 메타인지)", count: 30, max: 150, cutHigh: 120, cutMid: 90, isFinal: true, lowTip: "내가 아는 것과 모르는 것을 냉정하게 구분하는 메타인지와 독서를 보강해 보세요." }
+    ];
+
+    var cur = 0;
+    var lastScore = 0;
+
+    function setStage(idx) {
+      cur = idx;
+      for (var i = 0; i < 5; i++) {
+        var el = document.getElementById('t' + i);
+        if (el) el.className = (i === idx) ? "tab active" : "tab";
+      }
+      var meta = S_META[idx];
+      document.getElementById('barTitle').innerText = meta.title;
+      document.getElementById('barBadge').innerText = meta.count + "문항 (만점 " + meta.max + "점)";
+      document.getElementById('btnSub').innerText = meta.name + " (" + meta.count + "문항) 채점하기";
+
+      var wrap = document.getElementById('qWrap');
+      var buf = "";
+      for (var j = 0; j < meta.count; j++) {
+        var isCum = (idx > 0 && j < (idx * 5));
+        var tText = isCum ? "기초융합" : (j < 10 ? "기본기" : meta.name);
+        var tClass = isCum ? "tag-amber" : "tag-blue";
+        buf += '<div class="q-item" id="qbox_' + j + '">' +
+          '<div style="margin-bottom:6px;"><span class="q-tag ' + tClass + '">' + tText + '</span><span class="q-txt">' + (j + 1) + '. ' + Q_DB[j] + '</span></div>' +
+          '<div class="radios">';
+        for (var s = 0; s <= 5; s++) {
+          buf += '<label><input type="radio" name="r_' + j + '" value="' + s + '" onchange="rmWarn(' + j + ')"><span>' + s + '점</span></label>';
+        }
+        buf += '</div></div>';
+      }
+      wrap.innerHTML = buf;
+      document.getElementById('resBox').style.display = 'none';
+    }
+
+    function rmWarn(j) {
+      var box = document.getElementById('qbox_' + j);
+      if (box) box.classList.remove('warn');
+    }
+
+    function calcScore(e) {
+      if (e) e.preventDefault();
+      var meta = S_META[cur];
+      var sum = 0, un = [];
+
+      for (var j = 0; j < meta.count; j++) {
+        var group = document.getElementsByName('r_' + j);
+        var val = null;
+        for (var k = 0; k < group.length; k++) {
+          if (group[k].checked) { val = parseInt(group[k].value, 10); break; }
+        }
+        var box = document.getElementById('qbox_' + j);
+        if (val === null) {
+          un.push(j);
+          if (box) box.classList.add('warn');
+        } else {
+          sum += val;
+          if (box) box.classList.remove('warn');
+        }
+      }
+
+      if (un.length > 0) {
+        alert("아직 체크하지 않은 문항이 " + un.length + "개 있습니다.");
+        var f = document.getElementById('qbox_' + un[0]);
+        if (f) f.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      lastScore = sum;
+      hasCompletedDiagnosis = true;
+
+      var diagData = {
+        score: sum,
+        max: meta.max,
+        stageName: meta.name,
+        stageIdx: cur,
+        savedAt: new Date().toISOString()
+      };
+      try {
+        localStorage.setItem('hyang_diag_data', JSON.stringify(diagData));
+      } catch(err) {}
+
+      var gateScoreEl = document.getElementById('gatePassedScore');
+      if (gateScoreEl) {
+        gateScoreEl.innerText = sum + "점 / " + meta.max + "점 (" + meta.name + " 단계)";
+      }
+
+      var res = document.getElementById('resBox');
+      res.style.display = 'block';
+      document.getElementById('scoreTxt').innerText = sum + "점 / " + meta.max + "점";
+      
+      var nextStepNotice = meta.isFinal ? "" : "<br><span style='color:#24503B; font-weight:700;'>다음 단계를 선택해도 좋습니다.</span>";
+
+      if (sum >= meta.cutHigh) {
+        if (meta.isFinal) {
+          document.getElementById('msgTxt').innerHTML = "✨ <strong>이제 더 나은 당신만의 단계를 만들어가세요.</strong><br><span style='color:#24503B; font-weight:700;'>반복과 인내를 통해 스스로 더 높은 경지를 창조하는 독수리 단계에 이르셨습니다.</span>";
+          document.getElementById('tipTitle').innerHTML = "📌 독수리 단계 실천 가이드";
+          document.getElementById('tipDesc').innerHTML = "최고 수준의 자기주도 역량이 완성되었습니다. 정형화된 단계를 넘어 묵묵한 인내와 반복으로 자신만의 독창적인 성장의 길을 개척해 나가십시오.";
+        } else {
+          document.getElementById('msgTxt').innerHTML = "✨ <strong>반복과 인내만 하신다면 진리가 자유케 할 것입니다.</strong>" + nextStepNotice;
+          document.getElementById('tipTitle').innerHTML = "📌 " + meta.name + " 단계 실천 가이드";
+          document.getElementById('tipDesc').innerHTML = "현재 단계의 역량이 매우 안정적입니다. 상위 단계의 확장 문항에 도전해 보세요.";
+        }
+      } else if (sum >= meta.cutMid) {
+        document.getElementById('msgTxt').innerHTML = "🌱 <strong>힘내세요. 조금만 더 노력하면 좋은 성과가 예상됩니다.</strong>" + nextStepNotice;
+        document.getElementById('tipTitle').innerHTML = "📌 " + meta.name + " 단계 실천 가이드";
+        document.getElementById('tipDesc').innerHTML = "핵심 역량이 잘 잡혀가고 있습니다. 꾸준한 반복을 통해 작은 성공 경험을 축적해 보세요.";
+      } else {
+        document.getElementById('msgTxt').innerHTML = "수고 많았습니다. 조금만 더 힘내세요.";
+        document.getElementById('tipTitle').innerHTML = "💡 " + meta.name + " 단계 핵심 권장 행동";
+        document.getElementById('tipDesc').innerHTML = "<strong>" + meta.lowTip + "</strong>";
+      }
+      
+      res.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // 🐾 2. 단계별 트랙 맞춤형 변화진단 질문 DB (돌고래까지 vs 진돗개·독수리)
+    var changeQuestionsByTier = {
+      basic: [
+        {
+          id: "c1",
+          title: "🌱 1. 5분 예습 & 1분 복습 루틴 정착도",
+          desc: "수업 직전 키워드 탐구와 수업 직후 1분 연상이 일상 루틴으로 얼마나 안착되었습니까?",
+          levels: [
+            "5점 (완전 안착): 완전히 습관화되어 예습-수업-복습의 고리가 매우 안정적이다.",
+            "4점 (대부분 실천): 대부분의 수업에서 자연스럽게 실천하고 있다.",
+            "3점 (진행 중): 하려고 노력하지만 매번 일관되게 실천하진 못한다.",
+            "2점 (초기 시도): 필요성은 느끼지만 가끔 의식할 때만 짧게 해본다.",
+            "1점 (미룸): 아직 시도해 보지 못했거나 미루는 편이다."
+          ]
+        },
+        {
+          id: "c2",
+          title: "📈 2. 수업 몰입 및 종소리 체감",
+          desc: "선생님 말씀에 집중되며 마치는 종소리가 예전보다 빠르게 울린다고 느껴집니까?",
+          levels: [
+            "5점 (완벽 몰입): 순식간에 수업 시간이 지나가는 몰입 상태를 자주 체감한다.",
+            "4점 (자주 체감): 집중하며 예전보다 종소리가 빠르게 울린다고 느낀다.",
+            "3점 (점진적 향상): 수업에 몰입하는 빈도가 점차 늘어나고 있다.",
+            "2점 (가끔 경험): 가끔 집중하려 하지만 여전히 종소리가 더디다.",
+            "1점 (어려움): 수업 시간이 길게 느껴지고 집중 유지가 어렵다."
+          ]
+        },
+        {
+          id: "c3",
+          title: "🔎 3. 어휘 탐구 & 질문 호기심",
+          desc: "공부 중 낯선 단어나 막히는 개념을 그냥 지나치지 않고 기록하고 해결합니까?",
+          levels: [
+            "5점 (메타인지 체화): 모르는 것을 적극 찾아내는 메타인지 학습이 완전히 체화되었다.",
+            "4점 (적극 해결): 낯선 개념을 그냥 넘기지 않고 반드시 적어두고 해결한다.",
+            "3점 (가끔 기록): 마음에 걸리는 핵심 개념은 가끔 찾아보는 편이다.",
+            "2점 (호기심만): 호기심은 생기지만 귀찮아서 곧잘 넘어간다.",
+            "1점 (무시): 모르는 단어나 개념이 나와도 그냥 지나친다."
+          ]
+        },
+        {
+          id: "c4",
+          title: "🧠 4. 모닝노트 찬스 & 하루 연상",
+          desc: "어려운 문제를 아침 시간이나 여유를 두고 스스로 연상하여 해결해 보았습니까?",
+          levels: [
+            "5점 (최적 활용): 수면 후 두뇌의 확산적 사고(Default Mode)를 최적으로 활용한다.",
+            "4점 (경험 증가): 여유를 두고 연상하여 어려운 문제를 해결해 본 경험이 늘었다.",
+            "3점 (시도 중): 스스로 연상해 보려 시도하지만 중간에 막힌다.",
+            "2점 (아침 확인): 아침 시간에 보기는 하지만 혼자 힘으로 풀어보지 않는다.",
+            "1점 (엄두 안 남): 어려운 문제를 마주하면 아예 엄두를 못 낸다."
+          ]
+        }
+      ],
+      advanced: [
+        {
+          id: "ac1",
+          title: "🔗 1. 과목 간 연결학습 및 주간 문제지 점검",
+          desc: "한 주간 배운 내용들을 유기적인 문제로 연결하여 스스로 점검하고 있습니까?",
+          levels: [
+            "5점 (완벽 연결): 개념 간 유기적 연결이 체화되어 스스로 문제를 구성하고 점검한다.",
+            "4점 (주간 실천): 주간 단위로 연계 학습 문제를 구성해 성실히 점검하고 있다.",
+            "3점 (간헐적 시도): 가끔 관련 개념끼리 묶어서 문제를 점검해 본다.",
+            "2점 (필요성 느낌): 연결의 필요성은 알지만 실천 빈도가 매우 낮다.",
+            "1점 (개별 급급): 개별 학습에 급급해 과목이나 개념을 연결할 엄두를 못 낸다."
+          ]
+        },
+        {
+          id: "ac2",
+          title: "✨ 2. 연상력 강화 훈련 & 영어 스피드 암기법",
+          desc: "연상력 강화 훈련과 영어 스피드 암기법 루틴을 꾸준히 실행하고 있습니까?",
+          levels: [
+            "5점 (완전 정착): 압도적인 속도와 정확도로 연상·암기 루틴이 완전히 정착되었다.",
+            "4점 (안정적 루틴): 루틴 속에서 스피드 암기법과 연상 훈련이 안정적으로 돌아간다.",
+            "3점 (부분 소화): 정해진 분량의 일부를 스피드 암기로 소화하고 있다.",
+            "2점 (작심삼일): 암기법을 알지만 실천이 매번 끊긴다.",
+            "1점 (미실시): 암기 방식이 정착되지 않아 늘 버겁다."
+          ]
+        },
+        {
+          id: "ac3",
+          title: "📚 3. 독서·일기 및 가치 지향 글쓰기",
+          desc: "깊이 있는 독서와 매일의 일기, 가치 있는 글 채우기를 지속하고 있습니까?",
+          levels: [
+            "5점 (철학 형성): 삶의 철학이 담긴 가치 있는 글쓰기와 독서가 완전한 습관이 되었다.",
+            "4점 (성실 실천): 독서와 일기 쓰기를 일상 속에서 성실히 실천하고 있다.",
+            "3점 (유지 노력): 독서나 일기 중 하나는 꾸준히 유지하려 애쓴다.",
+            "2점 (간헐적 기록): 마음에 와닿는 문구를 가끔 기록하는 정도다.",
+            "1점 (거의 안 함): 독서와 기록 모두 거의 하지 않는다."
+          ]
+        },
+        {
+          id: "ac4",
+          title: "💡 4. 메타인지 기반 문제해결력 & 탄성 회복력",
+          desc: "모르는 것과 아는 것을 완벽히 분리하고, 고난도 문제를 끝까지 추적하여 해결합니까?",
+          levels: [
+            "5점 (메타인지 극대화): 완벽한 메타인지와 탄성 회복력으로 고난도 문제를 주도적으로 돌파한다.",
+            "4점 (능동적 돌파): 막히는 개념을 끝까지 추적하여 내 것으로 만든다.",
+            "3점 (힌트 활용): 스스로 고민하다가 적절한 피드백을 받아 해결한다.",
+            "2점 (회피 경향): 어려운 문제를 만나면 쉽게 지치거나 넘어간다.",
+            "1점 (포기): 문제 해결 과정에서 쉽게 좌절한다."
+          ]
+        }
+      ]
+    };
+
+    var changeAnswers = {};
+
+    function renderTierChangeDiagnosisForm() {
+      var container = document.getElementById('changeEvalContainer');
+      if (!container) return;
+
+      var savedDiag = localStorage.getItem('hyang_diag_data');
+      var stageIdx = 0;
+      if (savedDiag) {
+        var d = JSON.parse(savedDiag);
+        if (typeof d.stageIdx === 'number') stageIdx = d.stageIdx;
+      }
+
+      var qList = (stageIdx >= 3) ? changeQuestionsByTier.advanced : changeQuestionsByTier.basic;
+      var stageName = (stageIdx >= 3) ? "진돗개·독수리 (고도화 연결학습 트랙)" : "올챙이~돌고래 (기본 루틴 트랙)";
+
+      var html = '<div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:10px 14px; margin-bottom:14px; font-size:0.82rem; color:#065f46; font-weight:700;">' +
+                 '🐾 적용 중인 변화진단 트랙: ' + stageName + '</div>';
+
+      qList.forEach(function(item) {
+        html += '<div class="change-card">' +
+          '<h3>' + item.title + '</h3>' +
+          '<p>' + item.desc + '</p>' +
+          '<div style="display: grid; gap: 6px;" id="group_' + item.id + '">';
+        
+        for (var i = 0; i < item.levels.length; i++) {
+          var scoreVal = 5 - i;
+          var btnId = 'btn_' + item.id + '_' + scoreVal;
+          html += '<button type="button" class="change-opt-btn" id="' + btnId + '" onclick="selectChangeAnswer(\'' + item.id + '\', ' + scoreVal + ', \'' + item.levels[i] + '\')">' + item.levels[i] + '</button>';
+        }
+        html += '</div>' +
+          '<div id="feedback_' + item.id + '" class="change-feedback-box"></div>' +
+          '</div>';
+      });
+
+      container.innerHTML = html;
+      loadSavedChangeAnswers();
+    }
+
+    function selectChangeAnswer(type, val, msg) {
+      changeAnswers[type] = val;
+      var group = document.getElementById('group_' + type);
+      if (group) {
+        var btns = group.querySelectorAll('.change-opt-btn');
+        btns.forEach(function(btn) { btn.classList.remove('active-choice'); });
+      }
+      var selectedBtn = document.getElementById('btn_' + type + '_' + val);
+      if (selectedBtn) selectedBtn.classList.add('active-choice');
+
+      var fb = document.getElementById('feedback_' + type);
+      if (fb) {
+        fb.innerText = "💡 변화 코칭 조언: " + msg;
+        fb.style.display = 'block';
+      }
+
+      try {
+        localStorage.setItem('hyang_change_answers', JSON.stringify(changeAnswers));
+      } catch(e) {}
+
+      checkAndRenderComprehensiveReport();
+    }
+
+    // 📊 자가진단 vs 변화점수 교차 분석 코칭 로직 (독수리 단계 맞춤 철학 반영)
+    function checkAndRenderComprehensiveReport() {
+      var savedDiag = localStorage.getItem('hyang_diag_data');
+      var stageIdx = 0;
+      if (savedDiag) {
+        var d = JSON.parse(savedDiag);
+        if (typeof d.stageIdx === 'number') stageIdx = d.stageIdx;
+      }
+      var qList = (stageIdx >= 3) ? changeQuestionsByTier.advanced : changeQuestionsByTier.basic;
+
+      var isAllAnswered = true;
+      var changeSum = 0;
+      qList.forEach(function(item) {
+        if (!changeAnswers[item.id]) {
+          isAllAnswered = false;
+        } else {
+          changeSum += changeAnswers[item.id];
+        }
+      });
+
+      var reportBox = document.getElementById('comprehensiveReport');
+      if (!reportBox) return;
+
+      if (!isAllAnswered) {
+        reportBox.style.display = 'none';
+        return;
+      }
+
+      var positiveScore = changeSum / qList.length;
+      var selfAvg = 3.5;
+      if (savedDiag) {
+        var d = JSON.parse(savedDiag);
+        selfAvg = (d.score / d.max) * 5;
+      }
+
+      var titleEl = document.getElementById('reportTitle');
+      var sumEl = document.getElementById('reportSummary');
+      var tipEl = document.getElementById('reportActionTip');
+
+      var diff = selfAvg - positiveScore;
+
+      if (diff >= 1.0 && selfAvg >= 3.5) {
+        titleEl.innerText = "🔍 마음 정리와 진솔한 성찰이 필요해요";
+        sumEl.innerHTML = "자가진단 점수는 높게 나오지만 실제 변화 체감이 낮다면, <strong>형식적인 진단일 수 있습니다.</strong>";
+        tipEl.innerText = "솔직한 답변을 위해 잠시 마음을 정리하고 나의 진짜 학습 상태를 돌아보세요.";
+      } else if (diff <= -1.0 && positiveScore >= 3.5) {
+        titleEl.innerText = "🌱 작은 것부터 차근차근 실천해봐요";
+        sumEl.innerHTML = "성장에 대한 열정과 의욕은 매우 좋습니다! 다만 한 번에 너무 많은 것을 이루려 하고 있습니다.";
+        tipEl.innerText = "의욕이 앞서면 쉽게 지칠 수 있으므로, 작은 것부터 차근차근 실천해 나가면 더욱 확실한 변화를 만들 수 있어요.";
+      } else if (selfAvg >= 4.0 && positiveScore >= 4.0) {
+        if (stageIdx === 4) {
+          // 독수리 단계 최고 경지 맞춤 멘트
+          titleEl.innerText = "🦅 최고 경지 도달: 당신만의 단계를 창조하는 독수리";
+          sumEl.innerHTML = "예습-수업-복습-연결학습의 모든 사이클이 완벽하게 체화되었습니다.";
+          tipEl.innerText = "남이 만들어 놓은 궤도를 따르는 것을 넘어, 이제 더 나은 당신만의 단계를 스스로 만들어가십시오. 흔들림 없는 인내와 반복이 당신의 새로운 기준이 됩니다.";
+        } else {
+          titleEl.innerText = "🔥 완벽한 황금 고리가 연결되고 있습니다!";
+          sumEl.innerHTML = "예습-수업-복습 및 연결학습의 고리가 <strong>아주 안정적으로 연결</strong>되고 있습니다.";
+          tipEl.innerText = "이 멋진 흐름을 유지하며 다음 단계로 나아갈 준비가 되었습니다!";
+        }
+      } else {
+        titleEl.innerText = "📈 꾸준한 성장의 발판을 다지는 중입니다";
+        sumEl.innerHTML = "현재 페이스를 유지하며 매일의 작은 습관들을 성실히 점검하고 있습니다.";
+        tipEl.innerText = "꾸준함이 곧 실력이 됩니다. 연상력 강화 훈련과 매일의 기록을 이어가세요.";
+      }
+
+      reportBox.style.display = 'block';
+      reportBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function getReportSummaryText() {
+      var gateScoreEl = document.getElementById('gatePassedScore');
+      var titleEl = document.getElementById('reportTitle');
+      var sumEl = document.getElementById('reportSummary');
+      var tipEl = document.getElementById('reportActionTip');
+      return {
+        score: gateScoreEl ? gateScoreEl.innerText : "기록 없음",
+        title: titleEl ? titleEl.innerText : "",
+        summary: sumEl ? sumEl.innerText : "",
+        tip: tipEl ? tipEl.innerText : ""
+      };
+    }
+
+    function shareKakaoReport() {
+      var data = getReportSummaryText();
+      if (window.Kakao && window.Kakao.isInitialized() && window.Kakao.Share && window.Kakao.Share.sendDefault) {
+        try {
+          Kakao.Share.sendDefault({
+            objectType: 'feed',
+            content: {
+              title: '🌟 [향기살이] 실천 변화 종합 리포트 - ' + data.title,
+              description: "📊 자가진단: " + data.score + "\n" + data.summary,
+              imageUrl: 'https://hyangysary.pages.dev/thumbnail.png',
+              link: { mobileWebUrl: 'https://jagijudo.com/', webUrl: 'https://jagijudo.com/' }
+            },
+            buttons: [{ title: '내 변화 진단하러 가기', link: { mobileWebUrl: 'https://jagijudo.com/', webUrl: 'https://jagijudo.com/' } }]
+          });
+          return;
+        } catch (e) {}
+      }
+      copyReportText();
+    }
+
+    function copyReportText() {
+      var data = getReportSummaryText();
+      var clipText = "🌟 [향기살이 자기주도학습관] 실천 변화 종합 리포트\n\n" +
+                     "📌 자가진단 기준: " + data.score + "\n" +
+                     "🎯 진단 결과: " + data.title + "\n\n" +
+                     "📝 종합 분석:\n" + data.summary + "\n\n" +
+                     "💡 핵심 실천 코칭:\n" + data.tip + "\n\n" +
+                     "👉 자기주도 역량 진단 바로가기: https://자기주도.com";
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(clipText).then(function() {
+          alert("변화진단 종합 리포트가 복사되었습니다!");
+        });
+      }
+    }
+
+    async function handleContactSubmit(e) {
+      e.preventDefault();
+      var form = e.target;
+      var btn = document.getElementById('btnSendMail');
+      var successMsg = document.getElementById('mailSuccessMsg');
+
+      btn.disabled = true;
+      btn.innerText = "⏳ 메일을 전송하는 중입니다...";
+
+      try {
+        var formData = new FormData(form);
+        var response = await fetch(form.action, {
+          method: 'POST',
+          body: formData,
+          headers: { 'Accept': 'application/json' }
+        });
+
+        if (response.ok) {
+          form.reset();
+          form.style.display = 'none';
+          if (successMsg) successMsg.style.display = 'block';
+        } else {
+          throw new Error("전송 실패");
+        }
+      } catch (err) {
+        var name = form.name.value;
+        var contact = form.reply_contact.value;
+        var msg = form.message.value;
+        var mailtoLink = "mailto:hyangysary@gmail.com?subject=" + encodeURIComponent("[상담문의] " + name) + "&body=" + encodeURIComponent("연락처: " + contact + "\n\n문의내용:\n" + msg);
+        window.location.href = mailtoLink;
+        btn.disabled = false;
+        btn.innerText = "📩 hyangysary@gmail.com 으로 문의 메일 보내기";
+      }
+    }
+
+    function resetDiagnosis() {
+      if (!confirm("기존 자가진단 점수 및 변화진단 기록을 모두 지우고 처음부터 다시 시작하시겠습니까?")) return;
+      try {
+        localStorage.removeItem('hyang_diag_data');
+        localStorage.removeItem('hyang_change_answers');
+        localStorage.removeItem('hyang_active_tab');
+      } catch(err) {}
+
+      hasCompletedDiagnosis = false;
+      lastScore = 0;
+      changeAnswers = {};
+
+      var evalForm = document.getElementById('evalForm');
+      if (evalForm) evalForm.reset();
+
+      var resBox = document.getElementById('resBox');
+      if (resBox) resBox.style.display = 'none';
+
+      var container = document.getElementById('changeEvalContainer');
+      if (container) container.innerHTML = "";
+
+      var reportBox = document.getElementById('comprehensiveReport');
+      if (reportBox) reportBox.style.display = 'none';
+
+      var gateScoreEl = document.getElementById('gatePassedScore');
+      if (gateScoreEl) gateScoreEl.innerText = "0점";
+      updateChangeDiagnosisGateUI();
+
+      setStage(0);
+      switchMainTab(1);
+      alert("모든 진단 기록이 초기화되었습니다.");
+    }
+
+    function initSavedDiagnosis() {
+      try {
+        var saved = localStorage.getItem('hyang_diag_data');
+        if (saved) {
+          var data = JSON.parse(saved);
+          if (data && typeof data.score === 'number') {
+            hasCompletedDiagnosis = true;
+            lastScore = data.score;
+            var gateScoreEl = document.getElementById('gatePassedScore');
+            if (gateScoreEl) gateScoreEl.innerText = data.score + "점 / " + data.max + "점 (" + data.stageName + " 단계)";
+            if (typeof data.stageIdx === 'number') setStage(data.stageIdx);
+            return;
+          }
+        }
+      } catch(err) {}
+      setStage(0);
+    }
+
+    function loadSavedChangeAnswers() {
+      try {
+        var saved = localStorage.getItem('hyang_change_answers');
+        if (saved) {
+          changeAnswers = JSON.parse(saved);
+          Object.keys(changeAnswers).forEach(function(key) {
+            if (changeAnswers[key]) {
+              var btn = document.getElementById('btn_' + key + '_' + changeAnswers[key]);
+              if (btn) btn.classList.add('active-choice');
+            }
+          });
+          checkAndRenderComprehensiveReport();
+        }
+      } catch(e) {}
+    }
+
+    function restoreActiveTab() {
+      var savedTab = 0;
+      try {
+        var val = localStorage.getItem('hyang_active_tab');
+        if (val !== null) {
+          savedTab = parseInt(val, 10);
+          if (isNaN(savedTab) || savedTab < 0 || savedTab > 4) savedTab = 0;
+        }
+      } catch(e) { savedTab = 0; }
+      switchMainTab(savedTab, true);
+    }
+
+    var inputEl = document.getElementById('writingInput');
+    var charEl = document.getElementById('charCount');
+
+    if (inputEl) {
+      inputEl.addEventListener('input', function() {
+        charEl.innerText = inputEl.value.length + " / 1,000자";
+      });
+    }
+
+    async function runClinic() {
+      var text = inputEl ? inputEl.value.trim() : "";
+      var errEl = document.getElementById('clinicError');
+      var loadEl = document.getElementById('clinicLoading');
+      var resEl = document.getElementById('clinicResult');
+      var btnEl = document.getElementById('btnClinic');
+
+      if (!errEl || !loadEl || !resEl || !btnEl) return;
+      errEl.style.display = 'none';
+      resEl.style.display = 'none';
+
+      if (text.length < 10) {
+        errEl.innerText = "최소 10자 이상 작성해주세요.";
+        errEl.style.display = 'block';
+        return;
+      }
+
+      loadEl.style.display = 'block';
+      btnEl.disabled = true;
+      btnEl.style.background = '#94a3b8';
+
+      try {
+        var resp = await fetch('/api/correct', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: text })
+        });
+        var data = null;
+        try { data = await resp.json(); } catch (e) { data = null; }
+        if (!data) throw new Error("서버 응답이 없어요 (HTTP " + resp.status + "). 잠시 후 다시 시도해 주세요.");
+        if (!resp.ok) throw new Error(data.error || "교정 중 오류가 발생했습니다.");
+
+        document.getElementById('resFeedback').innerText = data.coachingFeedback || "";
+        document.getElementById('resFixedText').innerText = data.revisedText || "";
+
+        var listHtml = "";
+        if (data.corrections && data.corrections.length > 0) {
+          data.corrections.forEach(function(item) {
+            listHtml += '<div style="background:#f1f5f9; padding:8px 10px; border-radius:6px; font-size:0.75rem; display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px; margin-bottom:4px;">' +
+              '<div><span style="text-decoration:line-through; color:#ef4444; margin-right:4px;">' + item.original + '</span>' +
+              '<span style="font-weight:700; color:#059669;">→ ' + item.fixed + '</span></div>' +
+              '<div style="color:#64748b;">' + item.reason + '</div>' +
+              '</div>';
+          });
+        }
+        document.getElementById('resCorrectionsList').innerHTML = listHtml;
+        resEl.style.display = 'block';
+        resEl.scrollIntoView({ behavior: 'smooth' });
+      } catch (err) {
+        errEl.innerText = err.message;
+        errEl.style.display = 'block';
+      } finally {
+        loadEl.style.display = 'none';
+        btnEl.disabled = false;
+        btnEl.style.background = '#24503B';
+      }
+    }
+
+    function copyClinicText() {
+      var txtEl = document.getElementById('resFixedText');
+      if (!txtEl) return;
+      navigator.clipboard.writeText(txtEl.innerText).then(function() {
+        alert("교정본이 클립보드에 복사되었습니다.");
+      });
+    }
+
+    window.addEventListener('load', function() {
+      initSavedDiagnosis();
+      restoreActiveTab();
+
+      setTimeout(function() {
+        var activeBtn = document.querySelector('.main-tab-btn.active');
+        if (activeBtn) moveIndicator(activeBtn);
+      }, 100);
+    });
+
+    window.addEventListener('resize', function() {
+      var activeBtn = document.querySelector('.main-tab-btn.active');
+      if (activeBtn) moveIndicator(activeBtn);
+    });
+  </script>
+
+  <!-- 팝업 공지 영역 연동 -->
+  <div id="notice-popup" style="display:none; position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); background:#fff; padding:25px; border-radius:12px; box-shadow:0 10px 30px rgba(0,0,0,0.3); z-index:9999; width:90%; max-width:400px; box-sizing:border-box; font-family:sans-serif;">
+    <img id="popup-img-tag" src="" alt="공지 이미지" style="width:100%; max-height:200px; object-fit:cover; border-radius:8px; margin-bottom:15px; display:none;">
+    <h3 id="popup-title" style="margin-top:0; color:#333; font-size:18px; font-weight:bold;"></h3>
+    <p id="popup-content" style="color:#555; line-height:1.5; white-space: pre-wrap; margin: 15px 0;"></p>
+    <button onclick="closePopup()" style="background:#007bff; color:#fff; border:none; padding:8px 16px; border-radius:6px; cursor:pointer; float:right; margin-top:10px; font-weight:bold;">닫기</button>
+  </div>
+
+  <script>
+    // 이메일 주소를 누르면 주소가 복사됨 (Cloudflare 이메일 숨김 기능과 겹치지 않게 누르는 순간 처리)
+    function hsMail(addr, subject) {
+      addr = String(addr || '').replace(/\s+/g, '');
+      if (addr.indexOf('@') < 1) return false;
+      // 메일 주소만 복사 → 방문자가 평소 쓰는 메일에 붙여넣어 보냄
+      function tip(msg) {
+        var t = document.getElementById('hsMailTip');
+        if (!t) {
+          t = document.createElement('div'); t.id = 'hsMailTip';
+          t.style.cssText = 'position:fixed; left:50%; bottom:80px; transform:translateX(-50%); background:#1E3D2B; color:#fff; padding:10px 18px; border-radius:999px; font-size:13px; font-weight:700; z-index:10001; box-shadow:0 10px 30px -10px rgba(0,0,0,.4); white-space:nowrap;';
+          document.body.appendChild(t);
+        }
+        t.textContent = msg; t.style.display = 'block';
+        clearTimeout(window.__hsTipT); window.__hsTipT = setTimeout(function () { t.style.display = 'none'; }, 2000);
+      }
+      function oldCopy() {
+        var ta = document.createElement('textarea'); ta.value = addr; ta.style.cssText = 'position:fixed; opacity:0;';
+        document.body.appendChild(ta); ta.select();
+        var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+        ta.remove(); return ok;
+      }
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(addr).then(function () { tip('메일주소가 복사되었습니다.'); },
+          function () { tip(oldCopy() ? '메일주소가 복사되었습니다.' : addr); });
+      } else {
+        tip(oldCopy() ? '메일주소가 복사되었습니다.' : addr);
+      }
+      return false;
+    }
+    function linkifyMail(t) {
+      var esc = String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      return esc.replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, function (m) {
+        return '<a href="#" onclick="return hsMail(this.textContent, \'[책 주문] 자기주도학습관 기르기\')" style="color:#2F8A57; font-weight:700; text-decoration:underline; cursor:pointer;">' + m + '</a>';
+      });
+    }
+    fetch('https://popup-api.hanmin90.workers.dev/api/popup')
+      .then(res => res.json())
+      .then(data => {
+        if (data && data.active) {
+          document.getElementById('popup-title').innerText = data.title || '';
+          document.getElementById('popup-content').innerHTML = linkifyMail(data.content || '');
+          
+          const imgTag = document.getElementById('popup-img-tag');
+          if (data.imageUrl && data.imageUrl.trim() !== '') {
+            imgTag.src = data.imageUrl;
+            imgTag.style.display = 'block';
+          } else {
+            imgTag.style.display = 'none';
+          }
+          document.getElementById('notice-popup').style.display = 'block';
+        }
+      })
+      .catch(err => console.error("팝업 로드 실패:", err));
+
+    function closePopup() {
+      document.getElementById('notice-popup').style.display = 'none';
+    }
+  </script>
+</body>
+</html>
