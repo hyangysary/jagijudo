@@ -488,9 +488,14 @@
         <div id="savedDiagSummary" style="display:none; background:#F1F6F1; border:1px solid #D7E3D9; border-radius:10px; padding:12px; margin-bottom:12px; text-align:center;">
           <div style="font-weight:700; color:#1F3A2E; font-size:0.86rem;">✔️ 이전 자가진단 결과: <strong id="savedDiagScore" style="color:#24503B; font-size:0.98rem;">0점</strong></div>
           <p style="font-size:0.75rem; color:#64748b; margin-top:2px;">저장된 결과가 있어요. 변화진단을 이어서 하거나, 아래 버튼으로 기록을 초기화할 수 있어요.</p>
-          <button type="button" onclick="resetDiagnosis()" style="margin-top: 6px; background: #ffffff; border: 1px solid #D7E3D9; color: #1F3A2E; padding: 5px 12px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; cursor: pointer;">
-            🔄 진단 기록 초기화
-          </button>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-top:8px;">
+            <button type="button" onclick="switchMainTab(2)" style="background:#059669; border:1px solid #059669; color:#fff; padding:5px 12px; border-radius:6px; font-size:0.72rem; font-weight:700; cursor:pointer;">
+              📈 변화진단 이어하기
+            </button>
+            <button type="button" onclick="resetDiagnosis()" style="background: #ffffff; border: 1px solid #D7E3D9; color: #1F3A2E; padding: 5px 12px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; cursor: pointer;">
+              🔄 진단 기록 초기화
+            </button>
+          </div>
         </div>
 
         <form id="evalForm" onsubmit="calcScore(event)">
@@ -987,8 +992,8 @@
       "[순간 수면] 자유롭게 짧은 수면을 유도할 수 있다.",
       "[매주 문제지 운영] 훨씬 효율적이고 다음 주의 연결학습을 돕기 때문에 빼먹지 않고 수행하고 있다.",
       "[독서] 역사, 인문, 철학, 과학, 실용, 위인, 신화를 찾아서 읽는다.",
-      "[메타인지] 모르는 것을 뭔지를 계속 찾고 있고 알아내려고 애쓰고 있다.",
-      "[능동적 학습] 무엇을 해야 할 지 어떻게 해야 할 지를 안 이상 하지 않을 이유가 없다고 생각한다."
+      "[메타인지] 무엇을 모르는지 계속 찾고 있고 알아내려고 애쓰고 있다.",
+      "[능동적 학습] 무엇을 해야 할지 어떻게 해야 할지를 아는 이상 하지 않을 이유가 없다고 생각한다."
     ];
 
     var S_META = [
@@ -1322,11 +1327,12 @@
 
       var diff = selfAvg - positiveScore;
 
-      if (diff >= 1.0 && selfAvg >= 3.5) {
+      // 세 분기는 서로 겹치지 않도록 배타 조건을 둔다 (자가진단·변화 체감이 모두 4.0 이상이면 '황금 고리' 우선)
+      if (diff >= 1.0 && selfAvg >= 3.5 && positiveScore < 4.0) {
         titleEl.innerText = "🔍 마음 정리와 진솔한 성찰이 필요해요";
         sumEl.innerHTML = "자가진단 점수는 높게 나오지만 실제 변화 체감이 낮다면, <strong>형식적인 진단일 수 있습니다.</strong>";
         tipEl.innerText = "솔직한 답변을 위해 잠시 마음을 정리하고 나의 진짜 학습 상태를 돌아보세요.";
-      } else if (diff <= -1.0 && positiveScore >= 3.5) {
+      } else if (diff <= -1.0 && positiveScore >= 3.5 && selfAvg < 4.0) {
         titleEl.innerText = "🌱 작은 것부터 차근차근 실천해봐요";
         sumEl.innerHTML = "성장에 대한 열정과 의욕은 매우 좋습니다! 다만 한 번에 너무 많은 것을 이루려 하고 있습니다.";
         tipEl.innerText = "의욕이 앞서면 쉽게 지칠 수 있으므로, 작은 것부터 차근차근 실천해 나가면 더욱 확실한 변화를 만들 수 있어요.";
