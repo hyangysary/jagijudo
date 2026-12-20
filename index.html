@@ -362,7 +362,7 @@
   
     /* 공지 팝업 — 같은 초록 톤 */
     #notice-popup { font-family: "Noto Sans KR", sans-serif !important; border-radius: 16px !important; border: 1px solid #E0ECE4;
-                    box-shadow: 0 24px 60px -20px rgba(30,61,43,.35) !important; }
+                    box-shadow: 0 24px 60px -20px rgba(30,61,43,.35) !important; max-height: 90vh; overflow-y: auto; }
     #notice-popup #popup-title { font-family: "Noto Serif KR", serif; color: #1E3D2B !important; letter-spacing: -0.02em; }
     #notice-popup #popup-content { color: #4A5650 !important; }
     #notice-popup button[onclick="closePopup()"] { background: #2F8A57 !important; border-radius: 999px !important; padding: 9px 20px !important; }
@@ -474,8 +474,8 @@
           <button type="button" class="tab" onclick="setStage(2)" id="t2">3단계: 돌고래<br>(20문항)</button>
           <button type="button" class="tab" onclick="setStage(3)" id="t3">4단계: 진돗개<br>(25문항)</button>
           <button type="button" class="tab" onclick="setStage(4)" id="t4">5단계: 독수리<br>(30문항)</button>
-          <a href="https://brunch.co.kr/@han3100" target="_blank" rel="noopener noreferrer" class="tab" style="background:green; color:#ffffff; text-decoration:none; display:flex; flex-direction:column; align-items:center; justify-content:center; font-weight:bold; border-color:#ff6f0f;">
-             향기살이<span style="font-size:0.7rem; font-weight:normal;">브런치</span>
+          <a href="https://brunch.co.kr/@han3100" target="_blank" rel="noopener noreferrer" class="tab" title="향기살이 브런치 (새 창으로 열림)" style="background:green; color:#ffffff; text-decoration:none; display:flex; flex-direction:column; align-items:center; justify-content:center; font-weight:bold; border-color:#ff6f0f;">
+             향기살이<span style="font-size:0.7rem; font-weight:normal;">브런치 ↗</span>
           </a>
         </div>
 
@@ -483,7 +483,16 @@
           <h3 id="barTitle">1단계: 올챙이 (기초 정렬 & 최소 저항)</h3>
           <span id="barBadge">10문항 (만점 50점)</span>
         </div>
-        
+
+        <!-- 새로고침 후에도 이전 자가진단 결과 요약과 초기화 버튼 표시 -->
+        <div id="savedDiagSummary" style="display:none; background:#F1F6F1; border:1px solid #D7E3D9; border-radius:10px; padding:12px; margin-bottom:12px; text-align:center;">
+          <div style="font-weight:700; color:#1F3A2E; font-size:0.86rem;">✔️ 이전 자가진단 결과: <strong id="savedDiagScore" style="color:#24503B; font-size:0.98rem;">0점</strong></div>
+          <p style="font-size:0.75rem; color:#64748b; margin-top:2px;">저장된 결과가 있어요. 변화진단을 이어서 하거나, 아래 버튼으로 기록을 초기화할 수 있어요.</p>
+          <button type="button" onclick="resetDiagnosis()" style="margin-top: 6px; background: #ffffff; border: 1px solid #D7E3D9; color: #1F3A2E; padding: 5px 12px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; cursor: pointer;">
+            🔄 진단 기록 초기화
+          </button>
+        </div>
+
         <form id="evalForm" onsubmit="calcScore(event)">
           <div id="qWrap"></div>
           <button type="submit" id="btnSub" class="btn-submit">1단계 올챙이 (10문항) 채점하기</button>
@@ -522,7 +531,7 @@
       <section class="sec">
         <div class="title">
           <h2>실천 후 변화진단</h2>
-          <p>내 학습 단계(동물 캐릭터)에 맞춘 실천 변화도를 5단계로 정밀하게 추적합니다.</p>
+          <p>내 학습 단계(동물 캐릭터)에 맞춘 실천 변화도를 4문항 · 5점 척도로 정밀하게 추적합니다.</p>
         </div>
 
         <!-- 자가진단 미완료 상태 안내 배너 -->
@@ -542,7 +551,7 @@
           <div style="background:#F1F6F1; border:1px solid #D7E3D9; border-radius:10px; padding:12px; margin-bottom:12px; text-align:center;">
             <span style="font-weight:700; color:#1F3A2E; font-size:0.85rem;">✔️ 현재 기록된 자가진단 단계 및 점수: </span>
             <strong id="gatePassedScore" style="color:#24503B; font-size:0.98rem;">0점</strong>
-            <p style="font-size:0.75rem; color:#64748b; margin-top:2px;">내 단계 특성에 맞춘 변화 문항을 5단계로 솔직하게 진단해 보세요.</p>
+            <p style="font-size:0.75rem; color:#64748b; margin-top:2px;">내 단계 특성에 맞춘 변화 문항을 4문항 · 5점 척도로 솔직하게 진단해 보세요.</p>
             
             <button type="button" onclick="resetDiagnosis()" style="margin-top: 6px; background: #ffffff; border: 1px solid #D7E3D9; color: #1F3A2E; padding: 5px 12px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; cursor: pointer;">
               🔄 이전 기록 지우고 다시 자가진단하기
@@ -721,9 +730,12 @@
         <span>·</span>
         <a href="javascript:void(0)" onclick="var d=document.getElementById('jgBizInfo'); d.style.display = d.style.display==='none' ? 'block' : 'none';" style="color:#D7E3D9; text-decoration:underline;">사업자 정보 ▾</a>
       </div>
+      <div style="margin-top:10px; font-size:11.5px; color:#D7E3D9; line-height:1.8; word-break:keep-all;">
+        학원·교습소·개인과외 전용(로그인): <a href="https://ejgjd.com" target="_blank" rel="noopener" style="color:#ffffff; font-weight:700; text-decoration:underline;">ejgjd.com</a>
+      </div>
       <div id="jgBizInfo" style="display:none; margin-top:12px; font-size:11.5px; color:#D7E3D9; line-height:1.8; word-break:keep-all;">
-        상호 주식회사 향기살이 · 대표 한민 · 사업자등록번호 371-86-04159<br>
-        주소 부산시 진구 중앙대로 666번길 50 더샵센트럴스타 e동 1604호 · 이메일 <a href="#" onclick="return hsMail(this.textContent, '')" style="color:inherit; text-decoration:underline; cursor:pointer;">hyangysary<span>@</span>gmail.com</a>
+        상호 주식회사 향기살이 · 대표 한민 · 사업자등록번호 371-86-04159 · 법인등록번호 180111-0169554<br>
+        주소 부산광역시 부산진구 중앙대로666번길 50, 이동 16층 1604호(부전동, 더샵 센트럴스타) · 이메일 <a href="#" onclick="return hsMail(this.textContent, '')" style="color:inherit; text-decoration:underline; cursor:pointer;">hyangysary<span>@</span>gmail.com</a>
       </div>
     </div>
   </footer>
@@ -963,12 +975,12 @@
       "[흐름] 선생님의 강의 흐름이 점점 익숙해지고 있다.",
       "[연상력] 연상력을 키우는 훈련을 매일 1회 하려고 노력한다.",
       "[골든타임] 1분 복습할 때 키워드 확정이 자연스러워졌다.",
-      "[연결학습] 한 주내 이어지는 과목이 조금씩 연결되고 있다.",
-      "[주간연결] 주간단위로 문제지를 풀며 무엇이 모르는 지를 알기 위해 노력한다.",
+      "[연결학습] 한 주 내 이어지는 과목이 조금씩 연결되고 있다.",
+      "[주간연결] 주간단위로 문제지를 풀며 무엇을 모르는지 알기 위해 노력한다.",
       "[말하면서 공부하기] 입으로 말하면서 공부하려고 노력한다.",
       "[모닝노트 찬스] 어려운 문제를 해결하는 시간을 마련한 것은 잘한 것으로 느껴진다.",
-      "[다이어리] 매일 짧은 글이라도 적도 나니 지난 시간을 연상하는 데 도움이 된다.",
-      "[반복과 자주] 반복과 자주보기가 한 번에 오래보기 보다 효율적인 것을 확실히 깨달았다.",
+      "[다이어리] 매일 짧은 글이라도 적고 나니 지난 시간을 연상하는 데 도움이 된다.",
+      "[반복과 자주] 반복과 자주보기가 한 번에 오래 보기보다 효율적인 것을 확실히 깨달았다.",
       "[슬라이스 기법] 시간 쪼개기, 양 쪼개기가 매우 효율적이라는 것을 깨달았다.",
       "[영단어스피드암기법] 영어 단어를 외우는 것이 어렵지 않게 되었다.",
       "[기억소] 기억소 10개에 불특정 단어를 집어넣는 것이 어렵지 않다.",
@@ -1065,6 +1077,9 @@
       try {
         localStorage.setItem('hyang_diag_data', JSON.stringify(diagData));
       } catch(err) {}
+
+      var savedSummaryEl = document.getElementById('savedDiagSummary');
+      if (savedSummaryEl) savedSummaryEl.style.display = 'none';
 
       var gateScoreEl = document.getElementById('gatePassedScore');
       if (gateScoreEl) {
@@ -1323,7 +1338,9 @@
           tipEl.innerText = "남이 만들어 놓은 궤도를 따르는 것을 넘어, 이제 더 나은 당신만의 단계를 스스로 만들어가십시오. 흔들림 없는 인내와 반복이 당신의 새로운 기준이 됩니다.";
         } else {
           titleEl.innerText = "🔥 완벽한 황금 고리가 연결되고 있습니다!";
-          sumEl.innerHTML = "예습-수업-복습 및 연결학습의 고리가 <strong>아주 안정적으로 연결</strong>되고 있습니다.";
+          sumEl.innerHTML = (stageIdx >= 3)
+            ? "예습-수업-복습 및 연결학습의 고리가 <strong>아주 안정적으로 연결</strong>되고 있습니다."
+            : "예습-수업-복습의 고리가 <strong>아주 안정적으로 연결</strong>되고 있습니다.";
           tipEl.innerText = "이 멋진 흐름을 유지하며 다음 단계로 나아갈 준비가 되었습니다!";
         }
       } else {
@@ -1381,7 +1398,11 @@
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(clipText).then(function() {
           alert("변화진단 종합 리포트가 복사되었습니다!");
+        }).catch(function() {
+          alert("클립보드 복사에 실패했습니다. 브라우저 권한을 확인하시거나 화면의 내용을 길게 눌러 직접 복사해 주세요.");
         });
+      } else {
+        alert("이 브라우저에서는 자동 복사를 지원하지 않습니다. 화면의 내용을 길게 눌러 직접 복사해 주세요.");
       }
     }
 
@@ -1438,6 +1459,9 @@
       var resBox = document.getElementById('resBox');
       if (resBox) resBox.style.display = 'none';
 
+      var savedSummaryEl = document.getElementById('savedDiagSummary');
+      if (savedSummaryEl) savedSummaryEl.style.display = 'none';
+
       var container = document.getElementById('changeEvalContainer');
       if (container) container.innerHTML = "";
 
@@ -1463,6 +1487,12 @@
             lastScore = data.score;
             var gateScoreEl = document.getElementById('gatePassedScore');
             if (gateScoreEl) gateScoreEl.innerText = data.score + "점 / " + data.max + "점 (" + data.stageName + " 단계)";
+            var savedSummaryEl = document.getElementById('savedDiagSummary');
+            var savedDiagScoreEl = document.getElementById('savedDiagScore');
+            if (savedSummaryEl && savedDiagScoreEl) {
+              savedDiagScoreEl.innerText = data.score + "점 / " + data.max + "점 (" + data.stageName + " 단계)";
+              savedSummaryEl.style.display = 'block';
+            }
             if (typeof data.stageIdx === 'number') setStage(data.stageIdx);
             return;
           }
@@ -1479,7 +1509,14 @@
           Object.keys(changeAnswers).forEach(function(key) {
             if (changeAnswers[key]) {
               var btn = document.getElementById('btn_' + key + '_' + changeAnswers[key]);
-              if (btn) btn.classList.add('active-choice');
+              if (btn) {
+                btn.classList.add('active-choice');
+                var fb = document.getElementById('feedback_' + key);
+                if (fb) {
+                  fb.innerText = "💡 변화 코칭 조언: " + (btn.textContent || '').trim();
+                  fb.style.display = 'block';
+                }
+              }
             }
           });
           checkAndRenderComprehensiveReport();
@@ -1505,7 +1542,18 @@
     if (inputEl) {
       inputEl.addEventListener('input', function() {
         charEl.innerText = inputEl.value.length + " / 1,000자";
+        var errEl = document.getElementById('clinicError');
+        if (errEl) errEl.style.display = 'none';
       });
+    }
+
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
     async function runClinic() {
@@ -1547,9 +1595,9 @@
         if (data.corrections && data.corrections.length > 0) {
           data.corrections.forEach(function(item) {
             listHtml += '<div style="background:#f1f5f9; padding:8px 10px; border-radius:6px; font-size:0.75rem; display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px; margin-bottom:4px;">' +
-              '<div><span style="text-decoration:line-through; color:#ef4444; margin-right:4px;">' + item.original + '</span>' +
-              '<span style="font-weight:700; color:#059669;">→ ' + item.fixed + '</span></div>' +
-              '<div style="color:#64748b;">' + item.reason + '</div>' +
+              '<div><span style="text-decoration:line-through; color:#ef4444; margin-right:4px;">' + escapeHtml(item.original) + '</span>' +
+              '<span style="font-weight:700; color:#059669;">→ ' + escapeHtml(item.fixed) + '</span></div>' +
+              '<div style="color:#64748b;">' + escapeHtml(item.reason) + '</div>' +
               '</div>';
           });
         }
@@ -1569,8 +1617,14 @@
     function copyClinicText() {
       var txtEl = document.getElementById('resFixedText');
       if (!txtEl) return;
+      if (!navigator.clipboard || !navigator.clipboard.writeText) {
+        alert("이 브라우저에서는 자동 복사를 지원하지 않습니다. 교정된 글을 길게 눌러 직접 복사해 주세요.");
+        return;
+      }
       navigator.clipboard.writeText(txtEl.innerText).then(function() {
         alert("교정본이 클립보드에 복사되었습니다.");
+      }).catch(function() {
+        alert("클립보드 복사에 실패했습니다. 브라우저 권한을 확인하시거나 교정된 글을 길게 눌러 직접 복사해 주세요.");
       });
     }
 
