@@ -353,6 +353,20 @@
     body > footer[style] #partner { background: transparent !important; border: 1px solid rgba(255,255,255,.38) !important; box-shadow: none; }
     body > footer[style] #partner a[style*="transparent"] { border-width: 1px !important; border-color: rgba(255,255,255,.55) !important; }
 
+    /* 푸터 정렬 — 링크 4개는 구분점 없이 간격만으로 한 줄 정렬(좁은 폰에서도 유지, 넘치면 가운데 줄바꿈), 저작권은 마지막 중앙 */
+    .footer-links { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 22px; font-size: 12.5px; line-height: 1.5; }
+    .footer-links a { white-space: nowrap; text-underline-offset: 3px; transition: opacity .15s ease; }
+    .footer-links a:hover { opacity: .82; }
+    .footer-links a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 4px; }
+    .footer-copy { margin-top: 18px; padding-top: 13px; border-top: 1px solid rgba(255,255,255,.16); font-size: 11px; line-height: 1.6; color: rgba(255,255,255,.72); letter-spacing: .01em; word-break: keep-all; }
+    @media (max-width: 480px) {
+      .footer-links { gap: 6px 12px; font-size: 11.5px; }
+      .footer-copy { margin-top: 16px; padding-top: 12px; font-size: 10.5px; }
+    }
+    @media (max-width: 380px) {
+      .footer-links { gap: 6px 8px; font-size: 11px; }
+    }
+
     @media (max-width: 768px) {
       body:not(.is-branch-site) .banner-content h1 { font-size: 1.55rem; }
       .banner-eyebrow { font-size: .62rem; letter-spacing: .16em; }
@@ -810,27 +824,25 @@
 
   </div> <!-- container 끝 -->
 
-  <!-- ================= [Footer: 가운데 이름 + 필수 표시 한 줄] ================= -->
-  <footer style="background-color:#24503B; color:#ffffff; padding:40px 16px; font-size:12px;">
+  <!-- ================= [Footer: 이름 → 링크 한 줄 → 사업자 정보 → 로그인 → 저작권] ================= -->
+  <footer style="background-color:#24503B; color:#ffffff; padding:40px 16px 28px; font-size:12px;">
     <div style="max-width:1080px; margin:0 auto; text-align:center;">
       <h3 style="font-size:24px; font-weight:900; color:#ffffff; margin:0 0 14px;">향기살이 자기주도학습관</h3>
-      <div style="display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:6px 12px; font-size:12px; color:#D7E3D9;">
-        <span id="footerCopy">© 2026 주식회사 향기살이. All rights reserved.</span>
-        <span>·</span>
+      <div class="footer-links" role="navigation" aria-label="푸터 바로가기">
         <a href="/privacy" style="color:#ffffff; font-weight:800; text-decoration:underline;">개인정보처리방침</a>
-        <span>·</span>
         <a href="https://open.kakao.com/o/pXW5rbSi" target="_blank" rel="noopener noreferrer" style="color:#fcd34d; font-weight:800; text-decoration:none;">카톡 1:1 상담 ↗</a>
-        <span>·</span>
         <a href="javascript:void(0)" onclick="switchMainTab(4); window.scrollTo({top:0, behavior:'smooth'});" style="color:#ffffff; font-weight:700; text-decoration:underline;">상담문의</a>
-        <span>·</span>
         <a href="javascript:void(0)" onclick="var d=document.getElementById('jgBizInfo'); d.style.display = d.style.display==='none' ? 'block' : 'none';" style="color:#D7E3D9; text-decoration:underline;">사업자 정보 ▾</a>
-      </div>
-      <div style="margin-top:10px; font-size:11.5px; color:#D7E3D9; line-height:1.8; word-break:keep-all;">
-        학원·교습소·개인과외 전용(로그인): <a href="https://ejgjd.com" target="_blank" rel="noopener" style="color:#ffffff; font-weight:700; text-decoration:underline;">ejgjd.com</a>
       </div>
       <div id="jgBizInfo" style="display:none; margin-top:12px; font-size:11.5px; color:#D7E3D9; line-height:1.8; word-break:keep-all;">
         상호 주식회사 향기살이 · 대표 한민 · 사업자등록번호 371-86-04159 · 법인등록번호 180111-0169554<br>
         주소 부산광역시 부산진구 중앙대로666번길 50, 이동 16층 1604호(부전동, 더샵 센트럴스타) · 이메일 <a href="#" onclick="return hsMail(this.textContent, '')" style="color:inherit; text-decoration:underline; cursor:pointer;">hyangysary<span>@</span>gmail.com</a>
+      </div>
+      <div style="margin-top:14px; font-size:11.5px; color:#D7E3D9; line-height:1.8; word-break:keep-all;">
+        로그인: <a href="https://ejgjd.com" target="_blank" rel="noopener noreferrer" style="color:#ffffff; font-weight:700; text-decoration:underline;">ejgjd.com</a>
+      </div>
+      <div class="footer-copy">
+        <span id="footerCopy">© 2026 주식회사 향기살이. All rights reserved.</span>
       </div>
     </div>
   </footer>
