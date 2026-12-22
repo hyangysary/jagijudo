@@ -307,12 +307,12 @@
     .grid-3 > .card:nth-child(2)::before { color: #D4AE44; }
     .grid-3 > .card:nth-child(3)::before { color: #DD8C6C; }
     #tabSec0 > .sec[style*="padding-top"] { padding-top: 0 !important; }
-    #vocaEntry { max-width: 782px; margin: 0 auto; background: var(--tint) !important; color: var(--ink) !important; border: 1px solid var(--tint2);
+    #vocaEntry, #baseballEntry { max-width: 782px; margin: 0 auto; background: var(--tint) !important; color: var(--ink) !important; border: 1px solid var(--tint2);
                  box-shadow: 0 8px 22px -14px var(--soft-shadow) !important; border-radius: 14px !important; transition: background .2s; }
-    #vocaEntry:hover { background: var(--tint2) !important; }
-    #vocaEntry b { color: var(--ink); }
-    #vocaEntry span[style*="opacity"] { opacity: 1 !important; color: var(--muted); }
-    #vocaEntry span[style*="font-weight:900"] { color: var(--green); }
+    #vocaEntry:hover, #baseballEntry:hover { background: var(--tint2) !important; }
+    #vocaEntry b, #baseballEntry b { color: var(--ink); }
+    #vocaEntry span[style*="opacity"], #baseballEntry span[style*="opacity"] { opacity: 1 !important; color: var(--muted); }
+    #vocaEntry span[style*="font-weight:900"], #baseballEntry span[style*="font-weight:900"] { color: var(--green); }
     .cushion-sec { padding: var(--gap) 0 0; }
     .cushion-card { border-color: var(--line); border-radius: 14px; box-shadow: 0 12px 30px -16px rgba(36,64,47,.25); }
     .cushion-hotspot { background: rgba(255,255,255,.82); border: 1px solid rgba(255,255,255,.95); width: 240px; height: 44px; border-radius: 999px;
@@ -431,8 +431,8 @@
     .bar { gap: 10px; align-items: center; }
 
     /* 영단어 입구 문구 줄바꿈 */
-    #vocaEntry { word-break: keep-all; }
-    #vocaEntry > span:last-child { white-space: nowrap; flex-shrink: 0; }
+    #vocaEntry, #baseballEntry { word-break: keep-all; }
+    #vocaEntry > span:last-child, #baseballEntry > span:last-child { white-space: nowrap; flex-shrink: 0; }
 
     @media (max-width: 768px) {
       .btn-download .btn-txt-long { display: none; }
@@ -552,6 +552,18 @@
           <span style="flex:1;">
             <b style="display:block; font-size:1.05rem;">영단어 스피드 암기</b>
             <span style="font-size:0.82rem; opacity:.9;">📌 기억의 못(3개씩 순간 암기) → 독해 → 🔨 기억의 못 다지기(영↔한) · 내 교재 사진·내 메모로도</span>
+          </span>
+          <span style="font-weight:900;">시작 ›</span>
+        </a>
+      </section>
+
+      <!-- 숫자야구 입구 -->
+      <section class="sec" style="padding-top:0">
+        <a id="baseballEntry" href="/baseball" style="display:flex; align-items:center; gap:14px; text-decoration:none; background:linear-gradient(135deg,#24503B,#1B3D2D); color:#fff; border-radius:18px; padding:18px 20px; box-shadow:0 8px 20px rgba(36, 80, 59,.25);">
+          <span style="font-size:2rem;">⚾</span>
+          <span style="flex:1;">
+            <b style="display:block; font-size:1.05rem;">숫자야구 — 추리력·집중력 2인 대전</b>
+            <span style="font-size:0.82rem; opacity:.9;">📌 4자리 방 코드로 친구와 한 판 · 30분 시계 · 10초 초읽기 · 로그인 없음</span>
           </span>
           <span style="font-weight:900;">시작 ›</span>
         </a>
