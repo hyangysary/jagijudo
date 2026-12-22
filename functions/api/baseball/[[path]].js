@@ -1,13 +1,19 @@
 // functions/api/baseball/[[path]].js — jagijudo.com/baseball 2인 실시간 숫자야구 API (Cloudflare Pages Functions + D1)
 // · 방 코드 4자리(1000~9999) 하나가 한 판. 로그인·개인정보 없음.
 // · 라우트: POST /api/baseball/create · POST /api/baseball/join · GET /api/baseball/state · POST /api/baseball/action
+// · action op: set_rules · set_secret · set_name · draw_card · guess · rematch (body.action도 op 별칭으로 허용)
 // · 상태: waiting(1명) → setup(2명) → [draw] → playing → finished → (rematch) setup
 // · 모든 변경은 ver 낙관적 동시성(UPDATE ... WHERE code=? AND ver=?)으로 처리.
+//   단 set_name(애칭)은 게임 상태와 무관하므로 ver 를 올리지 않고 어느 상태에서도 허용.
 // · 상대의 비밀 숫자는 finished 전까지 응답에 절대 포함하지 않는다.
+// · 애칭(nickname)은 공개 정보(1~12자, 제어문자 금지). 비밀 숫자·추리는 첫 자리에 0을 쓸 수 없다.
 
 const ROOM_TTL_MS = 2 * 60 * 60 * 1000; // 마지막 성공 변경/생성 후 2시간. state 조회는 연장하지 않음.
 const CODE_MIN = 1000;
 const CODE_SPAN = 9000; // 1000~9999
+const NICK_MAX = 12;
+const NICK_ERR = '애칭은 1~12자로 입력해 주세요.';
+const LEADING_ZERO_MSG = '첫 자리에는 0이 올 수 없어요. 0은 둘째 자리부터 쓸 수 있어요.';
 
 let schemaReady = false;
 
@@ -61,6 +67,7 @@ async function ensureSchema(db) {
         seat INTEGER,
         token TEXT UNIQUE,
         secret TEXT,
+        nickname TEXT,
         joined_at INTEGER,
         last_seen INTEGER,
         PRIMARY KEY (code, seat)
@@ -68,6 +75,11 @@ async function ensureSchema(db) {
       db.prepare('CREATE INDEX IF NOT EXISTS idx_jgj_bb_players_token ON jgj_bb_players(token)'),
       db.prepare('CREATE INDEX IF NOT EXISTS idx_jgj_bb_rooms_expires ON jgj_bb_rooms(expires_at)')
     ]);
+    // 기존 D1(닉네임 컬럼이 없던 jgj_bb_players) 마이그레이션.
+    // 이미 컬럼이 있으면 'duplicate column name' 예외 → 무시한다. (CREATE TABLE IF NOT EXISTS 는 기존 테이블을 바꾸지 않음)
+    try {
+      await db.prepare('ALTER TABLE jgj_bb_players ADD COLUMN nickname TEXT').run();
+    } catch (e2) {}
     schemaReady = true;
   } catch (e) {
     schemaReady = false;
@@ -103,11 +115,13 @@ function newToken() {
 }
 
 function randomSecret(digits) {
-  const pool = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
-  let out = '';
-  for (let i = 0; i < digits; i++) {
-    const idx = randInt(pool.length);
-    out += pool.splice(idx, 1)[0];
+  // 첫 자리는 1~9 중에서, 나머지 자리는 남은 숫자(0 포함) 중 중복 없이
+  const firstPool = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
+  let out = firstPool.splice(randInt(firstPool.length), 1)[0];
+  const restPool = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'].filter(function (c) { return out.indexOf(c) === -1; });
+  for (let i = 1; i < digits; i++) {
+    const idx = randInt(restPool.length);
+    out += restPool.splice(idx, 1)[0];
   }
   return out;
 }
@@ -117,15 +131,36 @@ function shuffledRoles() {
   return randInt(2) === 0 ? ['선공', '후공'] : ['후공', '선공'];
 }
 
-function isValidDigitsString(s, digits) {
-  if (typeof s !== 'string' || s.length !== digits) return false;
-  if (!/^[0-9]+$/.test(s)) return false;
+function digitsPatternOk(s, digits) {
+  return typeof s === 'string' && s.length === digits && /^[0-9]+$/.test(s);
+}
+
+function hasDuplicateDigits(s) {
   for (let i = 0; i < s.length; i++) {
     for (let j = i + 1; j < s.length; j++) {
-      if (s.charAt(i) === s.charAt(j)) return false;
+      if (s.charAt(i) === s.charAt(j)) return true;
     }
   }
+  return false;
+}
+
+function isValidDigitsString(s, digits) {
+  if (!digitsPatternOk(s, digits)) return false;
+  if (hasDuplicateDigits(s)) return false;
+  if (s.charAt(0) === '0') return false; // 첫 자리 0 금지 (0은 둘째 자리부터)
   return true;
+}
+
+// 형식은 맞는데 첫 자리만 0인 경우 → 전용 안내 문구
+function isLeadingZeroDigits(s, digits) {
+  return digitsPatternOk(s, digits) && !hasDuplicateDigits(s) && s.charAt(0) === '0';
+}
+
+function normalizeNickname(v) {
+  const s = String(v == null ? '' : v).trim();
+  if (s.length < 1 || s.length > NICK_MAX) return '';
+  if (/[\u0000-\u001F\u007F]/.test(s)) return ''; // 제어문자 금지
+  return s;
 }
 
 function normalizeCode(v) {
@@ -216,7 +251,7 @@ function buildState(room, players, meSeat) {
   const seats = [1, 2].map(function (seat) {
     const p = bySeat[seat];
     if (!p) {
-      return { seat: seat, joined: false, ready: false, isMe: false, secret: null, guessCount: 0 };
+      return { seat: seat, joined: false, ready: false, isMe: false, secret: null, guessCount: 0, nickname: null };
     }
     const isMe = seat === meSeat;
     const ready = Boolean(p.secret);
@@ -226,7 +261,9 @@ function buildState(room, players, meSeat) {
     for (let i = 0; i < guessList.length; i++) {
       if (Number(guessList[i] && guessList[i].seat) === seat) guessCount++;
     }
-    return { seat: seat, joined: true, ready: ready, isMe: isMe, secret: secret, guessCount: guessCount };
+    // nickname 은 공개 정보(비밀 숫자 아님)
+    const nickname = p.nickname == null || p.nickname === '' ? null : String(p.nickname);
+    return { seat: seat, joined: true, ready: ready, isMe: isMe, secret: secret, guessCount: guessCount, nickname: nickname };
   });
 
   let draw = null;
@@ -427,6 +464,7 @@ async function actionSetSecret(db, room, meSeat, body, now) {
     secret = randomSecret(digits);
   } else {
     secret = body.secret == null ? '' : String(body.secret).trim();
+    if (isLeadingZeroDigits(secret, digits)) return fail(400, 'bad_secret', LEADING_ZERO_MSG);
     if (!isValidDigitsString(secret, digits)) {
       return fail(400, 'bad_secret', '중복 없는 ' + digits + '자리 숫자를 정해 주세요.');
     }
@@ -534,6 +572,7 @@ async function actionGuess(db, room, meSeat, body, now) {
 
   const digits = Number(room.digits);
   const guess = body.guess == null ? '' : String(body.guess).trim();
+  if (isLeadingZeroDigits(guess, digits)) return fail(400, 'bad_guess', LEADING_ZERO_MSG);
   if (!isValidDigitsString(guess, digits)) {
     return fail(400, 'bad_guess', '중복 없는 ' + digits + '자리 숫자를 투구해 주세요.');
   }
@@ -572,6 +611,18 @@ async function actionGuess(db, room, meSeat, body, now) {
   return json({ ok: true, state: state }, 200);
 }
 
+// 애칭 변경: 게임 상태와 무관해 어느 단계에서도 허용, 방 ver 는 올리지 않는다.
+async function actionSetName(db, room, meSeat, body, token) {
+  const nickname = normalizeNickname(body.nickname);
+  if (!nickname) return fail(400, 'bad_nickname', NICK_ERR);
+
+  await db.prepare('UPDATE jgj_bb_players SET nickname = ? WHERE code = ? AND token = ?')
+    .bind(nickname, room.code, token).run();
+
+  const state = await getStateFor(db, room.code, meSeat);
+  return json({ ok: true, state: state }, 200);
+}
+
 async function actionRematch(db, room, meSeat, now) {
   if (room.status !== 'finished') return fail(409, 'bad_state', '한 판이 끝난 뒤에만 새로 시작할 수 있어요.');
 
@@ -593,14 +644,15 @@ async function handleAction(request, env) {
   const body = await readBody(request);
   const code = normalizeCode(body.code);
   if (!code) return fail(400, 'bad_code', '4자리 방 코드를 확인해 주세요.');
-  const op = String(body.op || '');
+  const op = String(body.op || body.action || '');
 
   const now = Date.now();
   const room = await loadRoom(db, code);
   if (!room) return fail(404, 'no_room', '없는 방이에요. 코드를 다시 확인해 주세요.');
   if (Number(room.expires_at) < now) return fail(410, 'expired', '방이 만료됐어요. 새 방을 만들어 주세요.');
 
-  const me = await loadPlayerByToken(db, code, tokenFrom(request));
+  const token = tokenFrom(request);
+  const me = await loadPlayerByToken(db, code, token);
   if (!me) return fail(401, 'auth', '방 정보를 확인할 수 없어요. 다시 입장해 주세요.');
   const meSeat = Number(me.seat);
 
@@ -609,6 +661,8 @@ async function handleAction(request, env) {
       return await actionSetRules(db, room, meSeat, body, now);
     case 'set_secret':
       return await actionSetSecret(db, room, meSeat, body, now);
+    case 'set_name':
+      return await actionSetName(db, room, meSeat, body, token);
     case 'draw_card':
       return await actionDrawCard(db, room, meSeat, body, now);
     case 'guess':
