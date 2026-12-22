@@ -58,7 +58,7 @@ async function ensureSchema(db) {
         code TEXT PRIMARY KEY,
         digits INTEGER DEFAULT 3,
         status TEXT DEFAULT 'waiting',
-        first_mode TEXT DEFAULT 'random',
+        first_mode TEXT DEFAULT 'p1',
         first_seat INTEGER,
         turn_seat INTEGER,
         winner_seat INTEGER,
@@ -602,7 +602,7 @@ async function handleCreate(request, env) {
     const t = Date.now();
     try {
       await db.batch([
-        db.prepare("INSERT INTO jgj_bb_rooms (code, digits, status, first_mode, guesses_json, ver, created_at, updated_at, expires_at) VALUES (?, ?, 'waiting', 'random', '[]', 1, ?, ?, ?)")
+        db.prepare("INSERT INTO jgj_bb_rooms (code, digits, status, first_mode, guesses_json, ver, created_at, updated_at, expires_at) VALUES (?, ?, 'waiting', 'p1', '[]', 1, ?, ?, ?)")
           .bind(code, digits, t, t, t + ROOM_TTL_MS),
         db.prepare('INSERT INTO jgj_bb_players (code, seat, token, secret, joined_at, last_seen) VALUES (?, 1, ?, NULL, ?, ?)')
           .bind(code, token, t, t)
@@ -687,7 +687,7 @@ async function handleState(request, env) {
 }
 
 async function actionSetRules(db, room, meSeat, body, now) {
-  if (meSeat !== 1) return fail(403, 'host_only', '방장만 바꿀 수 있어요.');
+  if (meSeat !== 1) return fail(403, 'host_only', '초대자만 바꿀 수 있어요.');
   if (room.status !== 'setup') return fail(409, 'bad_state', '준비 단계에서만 바꿀 수 있어요.');
 
   let digits = Number(room.digits);

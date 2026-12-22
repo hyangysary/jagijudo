@@ -624,7 +624,7 @@
       <div class="seats-row" id="setupSeats"></div>
       <button type="button" id="btnNickSetup" class="btn soft nick-mini">✏️ 애칭 바꾸기</button>
       <div class="card">
-        <div class="card-title">판 규칙 정하기 <span class="host-tag" id="setupHostTag">방장</span></div>
+        <div class="card-title">판 규칙 정하기 <span class="host-tag" id="setupHostTag">초대자</span></div>
         <div class="rule-row">
           <div class="rule-label">자릿수</div>
           <div class="seg" id="digitsToggle" role="group" aria-label="자릿수 선택">
@@ -635,8 +635,7 @@
         </div>
         <div class="rule-row">
           <div class="rule-label">선공 정하기</div>
-          <div class="seg three" id="firstToggle" role="group" aria-label="선공 정하기">
-            <button type="button" id="btnFirstRandom" class="seg-btn" data-first="random">🎴 랜덤 카드 뽑기</button>
+          <div class="seg" id="firstToggle" role="group" aria-label="선공 정하기">
             <button type="button" id="btnFirstP1" class="seg-btn" data-first="p1">선수 1 선공</button>
             <button type="button" id="btnFirstP2" class="seg-btn" data-first="p2">선수 2 선공</button>
           </div>
@@ -1124,7 +1123,7 @@
   }
 
   function seatSubLabel(seat) {
-    return Number(seat) === 1 ? '선수 1 · 방장' : '선수 2';
+    return Number(seat) === 1 ? '선수 1 · 초대자' : '선수 2';
   }
 
   function seatByMe(isMe) {
@@ -1249,9 +1248,9 @@
     d4.disabled = !host || acting;
     d3.setAttribute('aria-pressed', is3 ? 'true' : 'false');
     d4.setAttribute('aria-pressed', is4 ? 'true' : 'false');
-    $('digitsLockNote').textContent = host ? (acting ? '저장 중…' : '내가 정해요') : '방장이 정해요';
+    $('digitsLockNote').textContent = host ? (acting ? '저장 중…' : '내가 정해요') : '초대자가 정해요.';
 
-    var firstBtns = [['random', $('btnFirstRandom')], ['p1', $('btnFirstP1')], ['p2', $('btnFirstP2')]];
+    var firstBtns = [['p1', $('btnFirstP1')], ['p2', $('btnFirstP2')]];
     for (var j = 0; j < firstBtns.length; j++) {
       var key = firstBtns[j][0];
       var btn = firstBtns[j][1];
@@ -1260,7 +1259,7 @@
       btn.disabled = !host || acting;
       btn.setAttribute('aria-pressed', on ? 'true' : 'false');
     }
-    $('firstLockNote').textContent = host ? (acting ? '저장 중…' : '내가 정해요') : '방장이 정해요';
+    $('firstLockNote').textContent = host ? (acting ? '저장 중…' : '내가 정해요') : '초대자가 정해요.';
     show($('setupHostTag'), host);
 
     var hasMine = Boolean(state.mySecret);
@@ -2013,7 +2012,6 @@
 
     $('btnDigits3').addEventListener('click', function () { if (isHost() && state && state.status === 'setup' && Number(state.digits) !== 3) doAction({ op: 'set_rules', digits: 3, firstMode: state.firstMode }); });
     $('btnDigits4').addEventListener('click', function () { if (isHost() && state && state.status === 'setup' && Number(state.digits) !== 4) doAction({ op: 'set_rules', digits: 4, firstMode: state.firstMode }); });
-    $('btnFirstRandom').addEventListener('click', function () { if (isHost() && state && state.status === 'setup' && state.firstMode !== 'random') doAction({ op: 'set_rules', digits: Number(state.digits), firstMode: 'random' }); });
     $('btnFirstP1').addEventListener('click', function () { if (isHost() && state && state.status === 'setup' && state.firstMode !== 'p1') doAction({ op: 'set_rules', digits: Number(state.digits), firstMode: 'p1' }); });
     $('btnFirstP2').addEventListener('click', function () { if (isHost() && state && state.status === 'setup' && state.firstMode !== 'p2') doAction({ op: 'set_rules', digits: Number(state.digits), firstMode: 'p2' }); });
 
