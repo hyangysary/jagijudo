@@ -1,0 +1,33 @@
+{
+  "id": "/baseball",
+  "name": "향기살이 자기주도학습관 숫자야구",
+  "short_name": "향기살이 숫자야구",
+  "description": "향기살이 자기주도학습관의 2인 대전 숫자야구 — 추리력·집중력 훈련",
+  "lang": "ko",
+  "start_url": "/baseball",
+  "scope": "/baseball",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FBF8F2",
+  "theme_color": "#24503B",
+  "icons": [
+    {
+      "src": "/baseball-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/baseball-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/baseball-icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
