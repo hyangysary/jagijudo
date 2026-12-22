@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>⚾ 숫자야구 (2인 대전) | 자기주도학습관</title>
-<meta name="description" content="4자리 방 코드로 친구와 함께 즐기는 2인 실시간 숫자야구. 3~4자리 비밀 숫자를 정하고 번갈아 투구해 먼저 홈런을 쳐요.">
+<meta name="description" content="4자리 방 코드로 친구와 함께 즐기는 2인 실시간 숫자야구. 3~4자리 비밀 숫자를 정하고 번갈아 투구해 먼저 모두 맞혀요.">
 <meta name="theme-color" content="#FCFCF9">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -572,7 +572,7 @@
         <ul class="rules-list">
           <li>3~4자리 숫자, <strong>중복 금지</strong> · <strong>첫 자리에는 0이 오지 않아요</strong>(0은 둘째 자리부터)</li>
           <li><strong>S</strong> 숫자와 자리가 모두 맞음 · <strong>B</strong> 숫자는 있지만 자리가 다름 · <strong>OUT</strong> 하나도 안 맞음</li>
-          <li>번갈아 투구해서 <strong>자리와 숫자를 다 맞히면 홈런</strong> · 먼저 홈런을 치면 승리!</li>
+          <li>번갈아 투구해서 <strong>자리와 숫자를 다 맞히면 4 스트라이크!!</strong> · 먼저 다 맞히면 승리! (3자리면 3 스트라이크)</li>
           <li>경기가 끝나면 서로의 비밀 숫자를 공개해요</li>
           <li>새로고침해도 <strong>이어서 하기</strong>로 돌아올 수 있어요</li>
         </ul>
@@ -1217,7 +1217,7 @@
       var b = Number(g.b) || 0;
       var text;
       var chipClass = 'res-chip';
-      if (s === digits) { text = '🎉 홈런!'; chipClass += ' hr'; }
+      if (s === digits) { text = s + 'S'; chipClass += ' hr'; }
       else if (g.out || (s === 0 && b === 0)) { text = 'OUT'; chipClass += ' out'; }
       else {
         var parts = [];
@@ -1301,7 +1301,7 @@
     var oppN = oppName();
     var banner = $('finBanner');
     banner.className = 'finish-banner ' + (iWon ? 'win' : 'lose');
-    $('finTitle').textContent = iWon ? '🎉 홈런! 내가 이겼어요!' : '아쉽게 졌어요 — ' + subj(oppN) + ' 먼저 맞혔어요';
+    $('finTitle').textContent = iWon ? '🎉 ' + Number(state.digits) + ' 스트라이크!! 내가 이겼어요!' : '아쉽게 졌어요 — ' + subj(oppN) + ' 먼저 맞혔어요';
     $('finSub').textContent = iWon ? oppN + '의 숫자를 먼저 맞혔어요!' : '다음 판에 다시 이겨 봐요!';
 
     var box = $('finSecrets');
