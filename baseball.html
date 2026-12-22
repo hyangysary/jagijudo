@@ -577,6 +577,13 @@
   .invite-banner .invite-ios { margin: 0 0 4px; padding: 10px 12px; border: 1px dashed var(--tint2); border-radius: 12px; background: #fff; color: var(--ink); font-size: 12.5px; font-weight: 700; line-height: 1.6; text-align: center; word-break: keep-all; }
   .invite-banner .btn.big { min-height: 52px; font-size: 16px; }
   .invite-banner .invite-skip { margin-top: 2px; }
+  .stats-card { padding: 12px 14px; background: var(--paper); border: 1px dashed var(--tint2); box-shadow: none; }
+  .stats-open { display: block; width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 14px; background: #fff; color: var(--ink); font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+  .stats-open:hover { background: var(--tint); }
+  .stats-teaser { margin: 8px 0 0; color: var(--muted); font-size: 12px; text-align: center; word-break: keep-all; }
+  .stats-body { margin: 4px 0 12px; }
+  .stat-line { margin: 0 0 6px; color: var(--ink); font-size: 13.5px; font-weight: 700; line-height: 1.6; word-break: keep-all; }
+  .stat-empty { margin: 4px 0 12px; color: var(--text); font-size: 13.5px; font-weight: 700; line-height: 1.6; word-break: keep-all; }
   .noscript { margin: 20px; padding: 14px; border-radius: 12px; background: #FFF6E3; color: #7A5716; text-align: center; font-weight: 700; }
 </style>
 </head>
@@ -630,6 +637,10 @@
         <p class="muted">홈 화면에 추가하면 앱처럼 열려요. 주소창 없이 전체 화면으로 열려요.</p>
         <button type="button" id="btnInstall" class="btn soft" hidden>📲 홈 화면에 추가</button>
         <p class="install-tip" id="iosInstallTip" hidden>iPhone: 공유 → 홈 화면에 추가</p>
+      </div>
+      <div class="card stats-card" id="statsCard" hidden>
+        <button type="button" id="btnStats" class="stats-open" aria-haspopup="dialog">📊 지금까지의 기록</button>
+        <p class="stats-teaser" id="statsTeaser"></p>
       </div>
     </section>
 
@@ -857,6 +868,13 @@
     <button type="button" id="btnRulesClose" class="btn primary">닫기</button>
   </div>
 </div>
+<div id="statsModal" class="modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="statsModalTitle">
+    <div class="card-title" id="statsModalTitle">📊 지금까지의 기록</div>
+    <div id="statsBody" class="stats-body"></div>
+    <button type="button" id="btnStatsClose" class="btn primary">닫기</button>
+  </div>
+</div>
 <noscript><div class="noscript">이 게임을 하려면 자바스크립트를 켜 주세요.</div></noscript>
 
 <script>
@@ -890,6 +908,8 @@
   var clockBase = null;
   var cdNoticed = false;
   var deferredInstall = null;
+  var statsData = null;
+  var statsFetched = false;
 
   function $(id) { return document.getElementById(id); }
 
@@ -1885,6 +1905,78 @@
     show($('rulesModal'), false);
   }
 
+  // ==== 익명 게임 요약 통계 (입장 화면 「📊 지금까지의 기록」) ====
+  // 진입 시 1회만 공개 통계를 가져온다(토큰 없음·폴링과 무관). 실패는 조용히, 카드는 숨긴다.
+  function loadStats() {
+    if (statsFetched) return;
+    statsFetched = true;
+    var opts = { method: 'GET', cache: 'no-store' };
+    fetch(API_BASE + '/stats', opts).then(function (res) {
+      return res.json().catch(function () { return null; }).then(function (data) {
+        if (res.status !== 200 || !data || !data.ok) return;
+        statsData = data;
+        renderStatsCard();
+      });
+    }).catch(function () {});
+  }
+
+  function fmtStatNum(n) {
+    if (n === null || n === undefined || isNaN(Number(n))) return '-';
+    return String(Number(n));
+  }
+
+  function fmtStatDuration(sec) {
+    if (sec === null || sec === undefined || isNaN(Number(sec))) return '-';
+    var total = Math.max(0, Math.round(Number(sec)));
+    var m = Math.floor(total / 60);
+    var r = total % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r;
+  }
+
+  function renderStatsCard() {
+    var card = $('statsCard');
+    var teaser = $('statsTeaser');
+    if (!card || !statsData) return;
+    clear(teaser);
+    if (Number(statsData.total) > 0) {
+      teaser.textContent = '지금까지 ' + Number(statsData.total) + '판 · 평균 투구 ' + fmtStatNum(statsData.avgGuesses) + '번';
+    } else {
+      teaser.textContent = '아직 기록이 없어요 — 첫 판의 주인공이 되어 보세요!';
+    }
+    show(card, true);
+  }
+
+  function renderStatsBody() {
+    var body = $('statsBody');
+    if (!body) return;
+    clear(body);
+    var d = statsData;
+    if (!d) {
+      body.appendChild(el('p', 'stat-empty', '기록을 불러오지 못했어요. 잠시 후 다시 열어 주세요.'));
+      return;
+    }
+    var total = Number(d.total) || 0;
+    if (total === 0) {
+      body.appendChild(el('p', 'stat-empty', '아직 첫 판이에요 — 첫 기록의 주인공이 되어 보세요!'));
+      return;
+    }
+    var fin = d.finish || {};
+    var dg = d.digits || {};
+    body.appendChild(el('p', 'stat-line', '지금까지 ' + total + '판 · 평균 투구 ' + fmtStatNum(d.avgGuesses) + '번 · 평균 시간 ' + fmtStatDuration(d.avgDurationSec)));
+    body.appendChild(el('p', 'stat-line', '승부: 스트라이크 ' + (Number(fin.homeRun) || 0) + '판 · 시간 종료 ' + (Number(fin.timeUp) || 0) + '판'));
+    body.appendChild(el('p', 'stat-line', '3자리 ' + (Number(dg.d3) || 0) + '판 · 4자리 ' + (Number(dg.d4) || 0) + '판'));
+  }
+
+  function openStatsModal() {
+    renderStatsBody();
+    show($('statsModal'), true);
+    try { $('btnStatsClose').focus(); } catch (e) {}
+  }
+
+  function closeStatsModal() {
+    show($('statsModal'), false);
+  }
+
   function showNameErr(msg) {
     var n = $('nameModalErr');
     n.textContent = msg || '';
@@ -2148,6 +2240,14 @@
     $('rulesModal').addEventListener('click', function (ev) {
       if (ev.target === $('rulesModal')) closeRulesModal();
     });
+    $('btnStats').addEventListener('click', openStatsModal);
+    $('btnStatsClose').addEventListener('click', closeStatsModal);
+    $('statsModal').addEventListener('click', function (ev) {
+      if (ev.target === $('statsModal')) closeStatsModal();
+    });
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && !$('statsModal').hidden) { ev.preventDefault(); closeStatsModal(); }
+    });
 
     $('btnNickSetup').addEventListener('click', openNameModal);
     $('btnNickDraw').addEventListener('click', openNameModal);
@@ -2205,6 +2305,7 @@
     setupInstallPrompt();
     registerServiceWorker();
     showScreen('entry');
+    loadStats();
   }
 
   if (document.readyState === 'loading') {

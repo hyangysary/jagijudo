@@ -1,6 +1,7 @@
 // functions/api/baseball/[[path]].js — jagijudo.com/baseball 2인 실시간 숫자야구 API (Cloudflare Pages Functions + D1)
 // · 방 코드 4자리(1000~9999) 하나가 한 판. 로그인·개인정보 없음.
-// · 라우트: POST /api/baseball/create · POST /api/baseball/join · GET /api/baseball/state · POST /api/baseball/action
+// · 라우트: POST /api/baseball/create · POST /api/baseball/join · GET /api/baseball/state · POST /api/baseball/action · GET /api/baseball/stats
+// · 통계: 끝난 판마다 jgj_bb_games 에 익명 요약 1행(개인정보·토큰·애칭·방 코드 없음). GET /api/baseball/stats 공개 조회.
 // · action op: set_rules · set_secret · set_name · draw_card · guess · rematch (body.action도 op 별칭으로 허용)
 // · 상태: waiting(1명) → setup(2명) → [draw] → playing → finished → (rematch) setup
 // · 모든 변경은 ver 낙관적 동시성(UPDATE ... WHERE code=? AND ver=?)으로 처리.
@@ -89,7 +90,24 @@ async function ensureSchema(db) {
         PRIMARY KEY (code, seat)
       )`),
       db.prepare('CREATE INDEX IF NOT EXISTS idx_jgj_bb_players_token ON jgj_bb_players(token)'),
-      db.prepare('CREATE INDEX IF NOT EXISTS idx_jgj_bb_rooms_expires ON jgj_bb_rooms(expires_at)')
+      db.prepare('CREATE INDEX IF NOT EXISTS idx_jgj_bb_rooms_expires ON jgj_bb_rooms(expires_at)'),
+      // 익명 게임 요약 통계(끝난 판 1행). 토큰·애칭·방 코드·IP 등 개인 식별 정보는 저장하지 않는다.
+      db.prepare(`CREATE TABLE IF NOT EXISTS jgj_bb_games (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        finished_at INTEGER NOT NULL,
+        digits INTEGER NOT NULL,
+        finish_reason TEXT NOT NULL,
+        winner_seat INTEGER,
+        guess_count INTEGER NOT NULL,
+        seat1_guesses INTEGER,
+        seat2_guesses INTEGER,
+        duration_ms INTEGER,
+        first_seat INTEGER,
+        seat1_ms_left INTEGER,
+        seat2_ms_left INTEGER,
+        verdict_json TEXT
+      )`),
+      db.prepare('CREATE INDEX IF NOT EXISTS idx_jgj_bb_games_finished ON jgj_bb_games(finished_at)')
     ]);
     // 기존 D1(닉네임 컬럼이 없던 jgj_bb_players) 마이그레이션.
     // 이미 컬럼이 있으면 'duplicate column name' 예외 → 무시한다. (CREATE TABLE IF NOT EXISTS 는 기존 테이블을 바꾸지 않음)
@@ -104,7 +122,8 @@ async function ensureSchema(db) {
       'ALTER TABLE jgj_bb_rooms ADD COLUMN seat1_timeouts INTEGER',
       'ALTER TABLE jgj_bb_rooms ADD COLUMN seat2_timeouts INTEGER',
       'ALTER TABLE jgj_bb_rooms ADD COLUMN finish_reason TEXT',
-      'ALTER TABLE jgj_bb_rooms ADD COLUMN verdict_json TEXT'
+      'ALTER TABLE jgj_bb_rooms ADD COLUMN verdict_json TEXT',
+      'ALTER TABLE jgj_bb_rooms ADD COLUMN started_at INTEGER'
     ];
     for (let i = 0; i < roomCols.length; i++) {
       try { await db.prepare(roomCols[i]).run(); } catch (e3) {}
@@ -367,6 +386,7 @@ async function settleClock(db, room, now) {
     let winnerSeat = cur.winner_seat == null ? null : Number(cur.winner_seat);
     let finishReason = null;
     let verdictJson = null;
+    let finishGuesses = null;
     if (sim.finished) {
       const players = await loadPlayers(db, cur.code);
       const secretBySeat = {};
@@ -375,16 +395,30 @@ async function settleClock(db, room, now) {
         if (p.secret != null) secretBySeat[Number(p.seat)] = String(p.secret);
       }
       const parsedGuesses = parseJson(cur.guesses_json, []);
-      const verdict = computeVerdict(Number(cur.digits), Array.isArray(parsedGuesses) ? parsedGuesses : [], secretBySeat);
+      const guessList = Array.isArray(parsedGuesses) ? parsedGuesses : [];
+      const verdict = computeVerdict(Number(cur.digits), guessList, secretBySeat);
       status = 'finished';
       finishReason = 'time_up';
       verdictJson = JSON.stringify(verdict);
       winnerSeat = verdict.winnerSeat;
       turnSeat = null;
+      finishGuesses = guessList;
     }
     const res = await db.prepare("UPDATE jgj_bb_rooms SET seat1_ms = ?, seat2_ms = ?, turn_started_at = ?, seat1_timeouts = ?, seat2_timeouts = ?, turn_seat = ?, status = ?, winner_seat = ?, finish_reason = ?, verdict_json = ?, ver = ver + 1, updated_at = ? WHERE code = ? AND ver = ?")
       .bind(sim.s1, sim.s2, sim.tsa, sim.t1, sim.t2, turnSeat, status, winnerSeat, finishReason, verdictJson, now, cur.code, cur.ver).run();
     if (changedOne(res)) {
+      if (sim.finished) {
+        // 이 UPDATE 가 성공한 한 번만 통계 1행 기록(중복 없음). 실패해도 응답은 그대로.
+        await safeRecordFinishedGame(db, cur, {
+          finishReason: 'time_up',
+          winnerSeat: winnerSeat,
+          guesses: finishGuesses,
+          now: now,
+          seat1MsLeft: sim.s1,
+          seat2MsLeft: sim.s2,
+          verdictJson: verdictJson
+        });
+      }
       return Object.assign({}, cur, {
         seat1_ms: sim.s1,
         seat2_ms: sim.s2,
@@ -403,6 +437,45 @@ async function settleClock(db, room, now) {
     cur = await loadRoom(db, cur.code);
   }
   return cur || room;
+}
+
+// 끝난 판 1건을 jgj_bb_games 에 익명 요약으로 기록한다. 개인정보(토큰·애칭·방 코드·IP)는 저장하지 않는다.
+// duration_ms = 경기 시작(started_at, playing 진입 시각) → 종료. started_at 이 없는 구버전 방은 NULL.
+async function recordFinishedGame(db, room, info) {
+  const guesses = Array.isArray(info.guesses) ? info.guesses : [];
+  let seat1 = 0;
+  let seat2 = 0;
+  for (let i = 0; i < guesses.length; i++) {
+    const seat = Number(guesses[i] && guesses[i].seat);
+    if (seat === 1) seat1++;
+    else if (seat === 2) seat2++;
+  }
+  const startedAt = room && room.started_at != null ? Number(room.started_at) : null;
+  const durationMs = startedAt == null ? null : Math.max(0, Number(info.now) - startedAt);
+  await db.prepare('INSERT INTO jgj_bb_games (finished_at, digits, finish_reason, winner_seat, guess_count, seat1_guesses, seat2_guesses, duration_ms, first_seat, seat1_ms_left, seat2_ms_left, verdict_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .bind(
+      Number(info.now),
+      Number(room.digits),
+      String(info.finishReason),
+      info.winnerSeat == null ? null : Number(info.winnerSeat),
+      guesses.length,
+      seat1,
+      seat2,
+      durationMs,
+      room.first_seat == null ? null : Number(room.first_seat),
+      info.seat1MsLeft == null ? null : Number(info.seat1MsLeft),
+      info.seat2MsLeft == null ? null : Number(info.seat2MsLeft),
+      info.verdictJson == null ? null : String(info.verdictJson)
+    ).run();
+}
+
+// 통계는 부가 기능 — 기록 실패가 게임 응답·상태 전환에 영향을 주지 않도록 감싼다.
+async function safeRecordFinishedGame(db, room, info) {
+  try {
+    await recordFinishedGame(db, room, info);
+  } catch (e) {
+    try { console.error('[baseball] stats record failed', e && e.message ? e.message : e); } catch (e2) {}
+  }
 }
 
 function tokenFrom(request) {
@@ -785,8 +858,8 @@ async function actionSetSecret(db, room, meSeat, body, now) {
     let res;
     if (freshRoom.first_mode === 'p1' || freshRoom.first_mode === 'p2') {
       const firstSeat = freshRoom.first_mode === 'p2' ? 2 : 1;
-      res = await db.prepare("UPDATE jgj_bb_rooms SET status = 'playing', first_seat = ?, turn_seat = ?, winner_seat = NULL, cards_json = NULL, picked_card = NULL, picked_seat = NULL, seat1_ms = ?, seat2_ms = ?, turn_started_at = ?, seat1_timeouts = 0, seat2_timeouts = 0, finish_reason = NULL, verdict_json = NULL, ver = ver + 1, updated_at = ?, expires_at = ? WHERE code = ? AND ver = ?")
-        .bind(firstSeat, firstSeat, CLOCK_MS, CLOCK_MS, t2, t2, t2 + ROOM_TTL_MS, room.code, freshRoom.ver).run();
+      res = await db.prepare("UPDATE jgj_bb_rooms SET status = 'playing', first_seat = ?, turn_seat = ?, winner_seat = NULL, cards_json = NULL, picked_card = NULL, picked_seat = NULL, seat1_ms = ?, seat2_ms = ?, turn_started_at = ?, seat1_timeouts = 0, seat2_timeouts = 0, finish_reason = NULL, verdict_json = NULL, started_at = ?, ver = ver + 1, updated_at = ?, expires_at = ? WHERE code = ? AND ver = ?")
+        .bind(firstSeat, firstSeat, CLOCK_MS, CLOCK_MS, t2, t2, t2, t2 + ROOM_TTL_MS, room.code, freshRoom.ver).run();
     } else {
       const roles = shuffledRoles();
       res = await db.prepare("UPDATE jgj_bb_rooms SET status = 'draw', first_seat = NULL, turn_seat = NULL, winner_seat = NULL, cards_json = ?, picked_card = NULL, picked_seat = NULL, ver = ver + 1, updated_at = ?, expires_at = ? WHERE code = ? AND ver = ?")
@@ -821,8 +894,8 @@ async function actionDrawCard(db, room, meSeat, body, now) {
 
   const role = cards[card];
   const firstSeat = role === '선공' ? meSeat : otherSeat(meSeat);
-  const res = await db.prepare("UPDATE jgj_bb_rooms SET status = 'playing', first_seat = ?, turn_seat = ?, picked_card = ?, picked_seat = ?, winner_seat = NULL, seat1_ms = ?, seat2_ms = ?, turn_started_at = ?, seat1_timeouts = 0, seat2_timeouts = 0, finish_reason = NULL, verdict_json = NULL, ver = ver + 1, updated_at = ?, expires_at = ? WHERE code = ? AND ver = ?")
-    .bind(firstSeat, firstSeat, card, meSeat, CLOCK_MS, CLOCK_MS, now, now, now + ROOM_TTL_MS, room.code, room.ver).run();
+  const res = await db.prepare("UPDATE jgj_bb_rooms SET status = 'playing', first_seat = ?, turn_seat = ?, picked_card = ?, picked_seat = ?, winner_seat = NULL, seat1_ms = ?, seat2_ms = ?, turn_started_at = ?, seat1_timeouts = 0, seat2_timeouts = 0, finish_reason = NULL, verdict_json = NULL, started_at = ?, ver = ver + 1, updated_at = ?, expires_at = ? WHERE code = ? AND ver = ?")
+    .bind(firstSeat, firstSeat, card, meSeat, CLOCK_MS, CLOCK_MS, now, now, now, now + ROOM_TTL_MS, room.code, room.ver).run();
   if (!changedOne(res)) return fail(409, 'conflict', '다른 화면에서 먼저 처리됐어요.');
 
   const state = await getStateFor(db, room.code, meSeat);
@@ -873,6 +946,16 @@ async function actionGuess(db, room, meSeat, body, now) {
     const res = await db.prepare("UPDATE jgj_bb_rooms SET guesses_json = ?, status = 'finished', winner_seat = ?, turn_seat = NULL, seat1_ms = ?, seat2_ms = ?, turn_started_at = ?, finish_reason = 'home_run', verdict_json = NULL, ver = ver + 1, updated_at = ?, expires_at = ? WHERE code = ? AND ver = ?")
       .bind(JSON.stringify(list), meSeat, s1, s2, now, now, now + ROOM_TTL_MS, room.code, room.ver).run();
     if (!changedOne(res)) return fail(409, 'conflict', '다른 화면에서 먼저 처리됐어요.');
+    // 방금 투구까지 포함한 list 기준으로 한 판 요약 1행 기록(실패해도 응답 영향 없음).
+    await safeRecordFinishedGame(db, room, {
+      finishReason: 'home_run',
+      winnerSeat: meSeat,
+      guesses: list,
+      now: now,
+      seat1MsLeft: s1,
+      seat2MsLeft: s2,
+      verdictJson: null
+    });
   } else {
     // 상대 시간이 이미 0이면 자동으로 다시 내 차례(연속 투구).
     const oppMs = oppSeat === 1 ? s1 : s2;
@@ -901,7 +984,7 @@ async function actionSetName(db, room, meSeat, body, token) {
 async function actionRematch(db, room, meSeat, now) {
   if (room.status !== 'finished') return fail(409, 'bad_state', '한 판이 끝난 뒤에만 새로 시작할 수 있어요.');
 
-  const res = await db.prepare("UPDATE jgj_bb_rooms SET status = 'setup', guesses_json = '[]', cards_json = NULL, picked_card = NULL, picked_seat = NULL, first_seat = NULL, turn_seat = NULL, winner_seat = NULL, seat1_ms = ?, seat2_ms = ?, turn_started_at = ?, seat1_timeouts = 0, seat2_timeouts = 0, finish_reason = NULL, verdict_json = NULL, ver = ver + 1, updated_at = ?, expires_at = ? WHERE code = ? AND ver = ?")
+  const res = await db.prepare("UPDATE jgj_bb_rooms SET status = 'setup', guesses_json = '[]', cards_json = NULL, picked_card = NULL, picked_seat = NULL, first_seat = NULL, turn_seat = NULL, winner_seat = NULL, seat1_ms = ?, seat2_ms = ?, turn_started_at = ?, seat1_timeouts = 0, seat2_timeouts = 0, finish_reason = NULL, verdict_json = NULL, started_at = NULL, ver = ver + 1, updated_at = ?, expires_at = ? WHERE code = ? AND ver = ?")
     .bind(CLOCK_MS, CLOCK_MS, now, now, now + ROOM_TTL_MS, room.code, room.ver).run();
   if (!changedOne(res)) return fail(409, 'conflict', '다른 화면에서 먼저 처리됐어요.');
 
@@ -952,6 +1035,56 @@ async function handleAction(request, env) {
   }
 }
 
+// GET /api/baseball/stats — 공개·토큰 없음. 익명 요약 집계(개인정보 없음).
+async function handleStats(request, env) {
+  const db = getDb(env);
+  if (!db) return fail(503, 'no_db', '서버 준비 중이에요.(D1 연결 필요)');
+  await ensureSchema(db);
+
+  const agg = await db.prepare("SELECT COUNT(*) AS total, AVG(guess_count) AS avg_guesses, AVG(duration_ms) AS avg_duration_ms, SUM(CASE WHEN finish_reason = 'home_run' THEN 1 ELSE 0 END) AS home_run, SUM(CASE WHEN finish_reason = 'time_up' THEN 1 ELSE 0 END) AS time_up, SUM(CASE WHEN digits = 3 THEN 1 ELSE 0 END) AS d3, SUM(CASE WHEN digits = 4 THEN 1 ELSE 0 END) AS d4, MAX(finished_at) AS updated_at FROM jgj_bb_games").first();
+  const total = Number(agg && agg.total != null ? agg.total : 0);
+  const toNumOrNull = function (v) {
+    if (v == null) return null;
+    const n = Number(v);
+    return isNaN(n) ? null : n;
+  };
+  const avgGuesses = toNumOrNull(agg && agg.avg_guesses);
+  const avgDurationMs = toNumOrNull(agg && agg.avg_duration_ms);
+  const updatedAt = toNumOrNull(agg && agg.updated_at);
+
+  const recentRes = await db.prepare('SELECT finished_at, digits, finish_reason, guess_count, duration_ms, winner_seat FROM jgj_bb_games ORDER BY finished_at DESC, id DESC LIMIT 20').all();
+  const recentRows = (recentRes && recentRes.results) || [];
+  const recent = [];
+  for (let i = 0; i < recentRows.length; i++) {
+    const row = recentRows[i] || {};
+    recent.push({
+      finishedAt: Number(row.finished_at),
+      digits: Number(row.digits),
+      finishReason: String(row.finish_reason),
+      guessCount: Number(row.guess_count),
+      durationSec: row.duration_ms == null ? null : Math.round(Number(row.duration_ms) / 1000),
+      winnerSeat: row.winner_seat == null ? null : Number(row.winner_seat)
+    });
+  }
+
+  return json({
+    ok: true,
+    total: total,
+    avgGuesses: avgGuesses == null ? null : Math.round(avgGuesses * 10) / 10,
+    avgDurationSec: avgDurationMs == null ? null : Math.round(avgDurationMs / 100) / 10,
+    finish: {
+      homeRun: total ? Number(agg.home_run || 0) : 0,
+      timeUp: total ? Number(agg.time_up || 0) : 0
+    },
+    digits: {
+      d3: total ? Number(agg.d3 || 0) : 0,
+      d4: total ? Number(agg.d4 || 0) : 0
+    },
+    updatedAt: updatedAt,
+    recent: recent
+  }, 200);
+}
+
 async function dispatch(context, method) {
   const seg = getSegments(context);
   if (seg.length !== 1) return fail(404, 'not_found', '요청한 주소를 찾을 수 없어요.');
@@ -959,6 +1092,7 @@ async function dispatch(context, method) {
 
   if (method === 'GET') {
     if (route === 'state') return await handleState(context.request, context.env);
+    if (route === 'stats') return await handleStats(context.request, context.env);
     if (route === 'create' || route === 'join' || route === 'action') {
       return fail(405, 'method_not_allowed', '이 요청은 POST로 보내 주세요.', { Allow: 'POST, OPTIONS' });
     }
@@ -969,7 +1103,7 @@ async function dispatch(context, method) {
     if (route === 'create') return await handleCreate(context.request, context.env);
     if (route === 'join') return await handleJoin(context.request, context.env);
     if (route === 'action') return await handleAction(context.request, context.env);
-    if (route === 'state') {
+    if (route === 'state' || route === 'stats') {
       return fail(405, 'method_not_allowed', '이 요청은 GET으로 보내 주세요.', { Allow: 'GET, OPTIONS' });
     }
     return fail(404, 'not_found', '요청한 주소를 찾을 수 없어요.');
