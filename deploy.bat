@@ -32,7 +32,7 @@ mkdir dist
 
 robocopy . dist /E /XD dist .git functions node_modules .wrangler /XF deploy.bat *.md *.zip *.sql >nul
 if %errorlevel% geq 8 (
-    echo [오류] dist 폴더로 파일을 복사하지 못했습니다. (robocopy %errorlevel%)
+    echo [오류] dist 폴더로 파일을 복사하지 못했습니다. robocopy 코드 %errorlevel%
     pause
     exit /b 1
 )
