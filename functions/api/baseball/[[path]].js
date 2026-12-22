@@ -7,6 +7,12 @@
 //   단 set_name(애칭)은 게임 상태와 무관하므로 ver 를 올리지 않고 어느 상태에서도 허용.
 // · 상대의 비밀 숫자는 finished 전까지 응답에 절대 포함하지 않는다.
 // · 애칭(nickname)은 공개 정보(1~12자, 제어문자 금지). 비밀 숫자·추리는 첫 자리에 0을 쓸 수 없다.
+// · 시계: 한 사람당 30:00, 자기 차례(turn_seat)일 때만 흐른다. 남은 시간이 10:00 이하가 되면
+//   그 사람의 차례마다 투구 10초 제한(초과하면 투구 없이 턴 넘김). 시간이 0이 된 사람은
+//   차례가 되면 자동으로 상대에게 넘어가고, 둘 다 0이면 time_up + 점수 판정(S×3+B, 동점 시
+//   S합계 → 높은 자리 스트라이크 → 높은 자리 볼 → 무승부).
+// · Pages Functions 에는 타이머가 없으므로 lazy 정산: state 조회·모든 action 앞에서 settleClock 이
+//   turn_started_at 부터 지난 시간을 정산한다. 턴이 바뀌거나 끝날 때만 UPDATE + ver 증가.
 
 const ROOM_TTL_MS = 2 * 60 * 60 * 1000; // 마지막 성공 변경/생성 후 2시간. state 조회는 연장하지 않음.
 const CODE_MIN = 1000;
@@ -14,6 +20,9 @@ const CODE_SPAN = 9000; // 1000~9999
 const NICK_MAX = 12;
 const NICK_ERR = '애칭은 1~12자로 입력해 주세요.';
 const LEADING_ZERO_MSG = '첫 자리에는 0이 올 수 없어요. 0은 둘째 자리부터 쓸 수 있어요.';
+const CLOCK_MS = 30 * 60 * 1000; // 한 사람당 30분
+const COUNTDOWN_MS = 10 * 60 * 1000; // 남은 시간 10:00 이하 → 초읽기 구간(20분 사용)
+const COUNTDOWN_TURN_MS = 10 * 1000; // 초읽기 구간에서 한 턴의 투구 제한 10초
 
 let schemaReady = false;
 
@@ -60,7 +69,14 @@ async function ensureSchema(db) {
         ver INTEGER DEFAULT 1,
         created_at INTEGER,
         updated_at INTEGER,
-        expires_at INTEGER
+        expires_at INTEGER,
+        seat1_ms INTEGER,
+        seat2_ms INTEGER,
+        turn_started_at INTEGER,
+        seat1_timeouts INTEGER DEFAULT 0,
+        seat2_timeouts INTEGER DEFAULT 0,
+        finish_reason TEXT,
+        verdict_json TEXT
       )`),
       db.prepare(`CREATE TABLE IF NOT EXISTS jgj_bb_players (
         code TEXT,
@@ -80,6 +96,19 @@ async function ensureSchema(db) {
     try {
       await db.prepare('ALTER TABLE jgj_bb_players ADD COLUMN nickname TEXT').run();
     } catch (e2) {}
+    // 기존 jgj_bb_rooms(시계·판정 컬럼이 없던 테이블) 마이그레이션. 이미 있으면 duplicate 예외 → 무시.
+    const roomCols = [
+      'ALTER TABLE jgj_bb_rooms ADD COLUMN seat1_ms INTEGER',
+      'ALTER TABLE jgj_bb_rooms ADD COLUMN seat2_ms INTEGER',
+      'ALTER TABLE jgj_bb_rooms ADD COLUMN turn_started_at INTEGER',
+      'ALTER TABLE jgj_bb_rooms ADD COLUMN seat1_timeouts INTEGER',
+      'ALTER TABLE jgj_bb_rooms ADD COLUMN seat2_timeouts INTEGER',
+      'ALTER TABLE jgj_bb_rooms ADD COLUMN finish_reason TEXT',
+      'ALTER TABLE jgj_bb_rooms ADD COLUMN verdict_json TEXT'
+    ];
+    for (let i = 0; i < roomCols.length; i++) {
+      try { await db.prepare(roomCols[i]).run(); } catch (e3) {}
+    }
     schemaReady = true;
   } catch (e) {
     schemaReady = false;
@@ -182,6 +211,200 @@ function otherSeat(seat) {
   return Number(seat) === 1 ? 2 : 1;
 }
 
+function posLabels(digits) {
+  return Number(digits) === 4
+    ? ['천의 자리', '백의 자리', '십의 자리', '일의 자리']
+    : ['백의 자리', '십의 자리', '일의 자리'];
+}
+
+// 시간 종료(time_up) 판정: 점수 = Σ(S×3) + Σ(B×1).
+// 동점이면 ① S 총합 ② 높은 자리부터 그 자리에 스트라이크가 있었던 쪽 ③ 높은 자리부터 볼이 났던 쪽 ④ 무승부.
+function computeVerdict(digits, guesses, secretBySeat) {
+  const seats = {
+    1: { score: 0, totalS: 0, totalB: 0, pitches: 0, strikePos: [], ballPos: [] },
+    2: { score: 0, totalS: 0, totalB: 0, pitches: 0, strikePos: [], ballPos: [] }
+  };
+  for (let s = 1; s <= 2; s++) {
+    for (let i = 0; i < digits; i++) {
+      seats[s].strikePos.push(false);
+      seats[s].ballPos.push(false);
+    }
+  }
+  for (let g = 0; g < guesses.length; g++) {
+    const item = guesses[g] || {};
+    const seat = Number(item.seat);
+    if (seat !== 1 && seat !== 2) continue;
+    const st = seats[seat];
+    const sN = Number(item.s) || 0;
+    const bN = Number(item.b) || 0;
+    st.totalS += sN;
+    st.totalB += bN;
+    st.score += sN * 3 + bN;
+    st.pitches++;
+    const guess = String(item.guess == null ? '' : item.guess);
+    const sec = String(secretBySeat[otherSeat(seat)] == null ? '' : secretBySeat[otherSeat(seat)]);
+    if (sec.length === digits && guess.length === digits) {
+      for (let i = 0; i < digits; i++) {
+        const ch = guess.charAt(i);
+        if (ch === sec.charAt(i)) st.strikePos[i] = true;
+        else if (sec.indexOf(ch) !== -1) st.ballPos[i] = true;
+      }
+    }
+  }
+  const a = seats[1];
+  const b = seats[2];
+  const labels = posLabels(digits);
+  let winnerSeat = null;
+  let tiebreak = 'draw';
+  let decidedPos = null;
+  let tiebreakLabel = '무승부 (모두 같음)';
+  if (a.score !== b.score) {
+    winnerSeat = a.score > b.score ? 1 : 2;
+    tiebreak = 'score';
+    tiebreakLabel = '점수 우세';
+  } else if (a.totalS !== b.totalS) {
+    winnerSeat = a.totalS > b.totalS ? 1 : 2;
+    tiebreak = 'totalS';
+    tiebreakLabel = 'S 합계 우세';
+  } else {
+    for (let i = 0; i < digits; i++) {
+      if (a.strikePos[i] !== b.strikePos[i]) {
+        winnerSeat = a.strikePos[i] ? 1 : 2;
+        tiebreak = 'position';
+        decidedPos = i;
+        tiebreakLabel = labels[i] + ' 스트라이크 우세';
+        break;
+      }
+    }
+    if (winnerSeat == null) {
+      for (let i = 0; i < digits; i++) {
+        if (a.ballPos[i] !== b.ballPos[i]) {
+          winnerSeat = a.ballPos[i] ? 1 : 2;
+          tiebreak = 'ball';
+          decidedPos = i;
+          tiebreakLabel = labels[i] + ' 볼 우세';
+          break;
+        }
+      }
+    }
+  }
+  return {
+    type: 'time_up',
+    digits: digits,
+    winnerSeat: winnerSeat,
+    draw: winnerSeat == null,
+    tiebreak: tiebreak,
+    tiebreakLabel: tiebreakLabel,
+    decidedPos: decidedPos,
+    seats: { '1': seats[1], '2': seats[2] }
+  };
+}
+
+// 시계 정산(순수 계산). playing 일 때만 의미가 있고, 바뀐 게 없으면 null.
+// 불변식: turn_started_at = 현재 차례가 시작된 시각, 현재 차례 seat 의 seat*_ms = 그 턴 시작 시점의 남은 ms.
+// (턴 도중 경과분은 저장하지 않고 읽을 때 seat*_ms - (now - turn_started_at) 로 계산 → 폴링마다 쓰기 없음)
+// 초읽기 구간(turn 시작 시 남은 ms <= 10:00)이면 이번 턴 제한은 10초.
+function simulateClock(room, now) {
+  if (!room || room.status !== 'playing') return null;
+  let s1 = room.seat1_ms == null ? null : Number(room.seat1_ms);
+  let s2 = room.seat2_ms == null ? null : Number(room.seat2_ms);
+  let tsa = room.turn_started_at == null ? null : Number(room.turn_started_at);
+  let turn = room.turn_seat == null ? null : Number(room.turn_seat);
+  const timeouts = {
+    1: room.seat1_timeouts == null ? 0 : Number(room.seat1_timeouts),
+    2: room.seat2_timeouts == null ? 0 : Number(room.seat2_timeouts)
+  };
+  let changed = false;
+  let finished = false;
+  if (s1 == null || s2 == null || tsa == null) {
+    // 구버전 방: 다음 정산 시점에 30:00 으로 초기화하고 그 시점부터 잰다.
+    s1 = CLOCK_MS;
+    s2 = CLOCK_MS;
+    tsa = now;
+    changed = true;
+  }
+  if (turn !== 1 && turn !== 2) turn = Number(room.first_seat) === 2 ? 2 : 1;
+  let t = tsa;
+  for (let iter = 0; iter < 128; iter++) {
+    const rTurn = turn === 1 ? s1 : s2;
+    const rOther = turn === 1 ? s2 : s1;
+    if (rTurn <= 0 && rOther <= 0) { finished = true; changed = true; break; }
+    if (rTurn <= 0) {
+      // 시간을 다 쓴 사람의 차례 → 투구 없이 자동으로 상대에게 넘어감 (시간 소비 없음)
+      turn = otherSeat(turn);
+      changed = true;
+      continue;
+    }
+    const inCd = rTurn <= COUNTDOWN_MS;
+    const allowed = inCd ? Math.min(COUNTDOWN_TURN_MS, rTurn) : rTurn;
+    const elapsed = now - t;
+    if (elapsed >= allowed) {
+      // 이 턴은 t + allowed 시점에 끝난다 (초읽기 10초 초과 또는 시간 소진)
+      if (turn === 1) s1 = rTurn - allowed; else s2 = rTurn - allowed;
+      if (inCd && rTurn > COUNTDOWN_TURN_MS) timeouts[turn] = timeouts[turn] + 1;
+      t = t + allowed;
+      turn = otherSeat(turn);
+      changed = true;
+      continue;
+    }
+    // 아직 이 턴 도중 → 저장할 변경 없음
+    break;
+  }
+  if (!changed) return null;
+  return { changed: true, finished: finished, s1: s1, s2: s2, tsa: t, turn: turn, t1: timeouts[1], t2: timeouts[2] };
+}
+
+// lazy 정산: 시계가 바뀌었을 때만 조건부 UPDATE(ver+1). 다른 요청이 먼저 바꾸면 최신 행으로 재시도.
+async function settleClock(db, room, now) {
+  if (!room || room.status !== 'playing') return room;
+  let cur = room;
+  for (let attempt = 0; attempt < 5; attempt++) {
+    if (!cur || cur.status !== 'playing') return cur;
+    const sim = simulateClock(cur, now);
+    if (!sim) return cur;
+    let status = 'playing';
+    let turnSeat = sim.turn == null ? null : Number(sim.turn);
+    let winnerSeat = cur.winner_seat == null ? null : Number(cur.winner_seat);
+    let finishReason = null;
+    let verdictJson = null;
+    if (sim.finished) {
+      const players = await loadPlayers(db, cur.code);
+      const secretBySeat = {};
+      for (let i = 0; i < players.length; i++) {
+        const p = players[i];
+        if (p.secret != null) secretBySeat[Number(p.seat)] = String(p.secret);
+      }
+      const parsedGuesses = parseJson(cur.guesses_json, []);
+      const verdict = computeVerdict(Number(cur.digits), Array.isArray(parsedGuesses) ? parsedGuesses : [], secretBySeat);
+      status = 'finished';
+      finishReason = 'time_up';
+      verdictJson = JSON.stringify(verdict);
+      winnerSeat = verdict.winnerSeat;
+      turnSeat = null;
+    }
+    const res = await db.prepare("UPDATE jgj_bb_rooms SET seat1_ms = ?, seat2_ms = ?, turn_started_at = ?, seat1_timeouts = ?, seat2_timeouts = ?, turn_seat = ?, status = ?, winner_seat = ?, finish_reason = ?, verdict_json = ?, ver = ver + 1, updated_at = ? WHERE code = ? AND ver = ?")
+      .bind(sim.s1, sim.s2, sim.tsa, sim.t1, sim.t2, turnSeat, status, winnerSeat, finishReason, verdictJson, now, cur.code, cur.ver).run();
+    if (changedOne(res)) {
+      return Object.assign({}, cur, {
+        seat1_ms: sim.s1,
+        seat2_ms: sim.s2,
+        turn_started_at: sim.tsa,
+        seat1_timeouts: sim.t1,
+        seat2_timeouts: sim.t2,
+        turn_seat: turnSeat,
+        status: status,
+        winner_seat: winnerSeat,
+        finish_reason: finishReason,
+        verdict_json: verdictJson,
+        ver: Number(cur.ver) + 1,
+        updated_at: now
+      });
+    }
+    cur = await loadRoom(db, cur.code);
+  }
+  return cur || room;
+}
+
 function tokenFrom(request) {
   if (!request || !request.headers) return '';
   const h = request.headers;
@@ -240,7 +463,8 @@ async function countPlayers(db, code) {
   return Number(row && row.n ? row.n : 0);
 }
 
-function buildState(room, players, meSeat) {
+function buildState(room, players, meSeat, now) {
+  const nowMs = now == null ? Date.now() : Number(now);
   const parsedGuesses = parseJson(room.guesses_json, []);
   const guessList = Array.isArray(parsedGuesses) ? parsedGuesses : [];
   const bySeat = {};
@@ -248,10 +472,25 @@ function buildState(room, players, meSeat) {
     const p = players[i];
     bySeat[Number(p.seat)] = p;
   }
+  // 남은 시간(ms): 현재 차례 seat 은 턴 시작 시점 값에서 경과분을 빼서 라이브로 보여 준다.
+  const turnSeatNum = room.turn_seat == null ? null : Number(room.turn_seat);
+  const tsaNum = room.turn_started_at == null ? null : Number(room.turn_started_at);
+  let live1 = room.seat1_ms == null ? null : Number(room.seat1_ms);
+  let live2 = room.seat2_ms == null ? null : Number(room.seat2_ms);
+  let turnStartRem = null;
+  let turnElapsed = 0;
+  if (room.status === 'playing' && live1 != null && live2 != null && tsaNum != null) {
+    turnElapsed = Math.max(0, nowMs - tsaNum);
+    turnStartRem = turnSeatNum === 1 ? live1 : (turnSeatNum === 2 ? live2 : null);
+    if (turnSeatNum === 1) live1 = Math.max(0, live1 - turnElapsed);
+    else if (turnSeatNum === 2) live2 = Math.max(0, live2 - turnElapsed);
+  }
+  const to1 = room.seat1_timeouts == null ? 0 : Number(room.seat1_timeouts);
+  const to2 = room.seat2_timeouts == null ? 0 : Number(room.seat2_timeouts);
   const seats = [1, 2].map(function (seat) {
     const p = bySeat[seat];
     if (!p) {
-      return { seat: seat, joined: false, ready: false, isMe: false, secret: null, guessCount: 0, nickname: null };
+      return { seat: seat, joined: false, ready: false, isMe: false, secret: null, guessCount: 0, nickname: null, msLeft: null, timeouts: 0, inCountdown: false };
     }
     const isMe = seat === meSeat;
     const ready = Boolean(p.secret);
@@ -263,8 +502,25 @@ function buildState(room, players, meSeat) {
     }
     // nickname 은 공개 정보(비밀 숫자 아님)
     const nickname = p.nickname == null || p.nickname === '' ? null : String(p.nickname);
-    return { seat: seat, joined: true, ready: ready, isMe: isMe, secret: secret, guessCount: guessCount, nickname: nickname };
+    const msLeft = seat === 1 ? live1 : live2;
+    const timeouts = seat === 1 ? to1 : to2;
+    return { seat: seat, joined: true, ready: ready, isMe: isMe, secret: secret, guessCount: guessCount, nickname: nickname, msLeft: msLeft, timeouts: timeouts, inCountdown: msLeft != null && msLeft <= COUNTDOWN_MS };
   });
+
+  // 이번 턴에 초읽기(10초 제한)가 걸려 있으면 제한·남은 제한 시간을 알려 준다.
+  const clock = {
+    totalMs: CLOCK_MS,
+    countdownMs: COUNTDOWN_MS,
+    countdownTurnMs: COUNTDOWN_TURN_MS,
+    turnStartedAt: tsaNum,
+    turnLimitMs: null,
+    turnTimeLeftMs: null
+  };
+  if (room.status === 'playing' && turnStartRem != null && turnStartRem <= COUNTDOWN_MS) {
+    clock.turnLimitMs = Math.min(COUNTDOWN_TURN_MS, turnStartRem);
+    clock.turnTimeLeftMs = Math.max(0, clock.turnLimitMs - turnElapsed);
+  }
+  const verdict = room.verdict_json ? parseJson(room.verdict_json, null) : null;
 
   let draw = null;
   if (room.first_mode === 'random') {
@@ -298,14 +554,19 @@ function buildState(room, players, meSeat) {
     draw: draw,
     guesses: guessList,
     totalGuesses: guessList.length,
-    updatedAt: Number(room.updated_at)
+    updatedAt: Number(room.updated_at),
+    serverNow: nowMs,
+    turnStartedAt: tsaNum,
+    finishReason: room.finish_reason == null ? null : String(room.finish_reason),
+    verdict: verdict,
+    clock: clock
   };
 }
 
-async function getStateFor(db, code, meSeat) {
+async function getStateFor(db, code, meSeat, now) {
   const room = await loadRoom(db, code);
   const players = await loadPlayers(db, code);
-  return buildState(room, players, meSeat);
+  return buildState(room, players, meSeat, now == null ? Date.now() : now);
 }
 
 function changedOne(res) {
@@ -411,15 +672,17 @@ async function handleState(request, env) {
   if (!code) return fail(400, 'bad_code', '4자리 방 코드를 확인해 주세요.');
 
   const now = Date.now();
-  const room = await loadRoom(db, code);
+  let room = await loadRoom(db, code);
   if (!room) return fail(404, 'no_room', '없는 방이에요. 코드를 다시 확인해 주세요.');
   if (Number(room.expires_at) < now) return fail(410, 'expired', '방이 만료됐어요. 새 방을 만들어 주세요.');
 
   const me = await loadPlayerByToken(db, code, tokenFrom(request));
   if (!me) return fail(401, 'auth', '방 정보를 확인할 수 없어요. 다시 입장해 주세요.');
 
+  // 시계 lazy 정산(턴 넘김·시간 소진·time_up 판정까지).
+  room = await settleClock(db, room, now);
   const players = await loadPlayers(db, code);
-  const state = buildState(room, players, Number(me.seat));
+  const state = buildState(room, players, Number(me.seat), now);
   return json({ ok: true, state: state }, 200);
 }
 
@@ -522,8 +785,8 @@ async function actionSetSecret(db, room, meSeat, body, now) {
     let res;
     if (freshRoom.first_mode === 'p1' || freshRoom.first_mode === 'p2') {
       const firstSeat = freshRoom.first_mode === 'p2' ? 2 : 1;
-      res = await db.prepare("UPDATE jgj_bb_rooms SET status = 'playing', first_seat = ?, turn_seat = ?, winner_seat = NULL, cards_json = NULL, picked_card = NULL, picked_seat = NULL, ver = ver + 1, updated_at = ?, expires_at = ? WHERE code = ? AND ver = ?")
-        .bind(firstSeat, firstSeat, t2, t2 + ROOM_TTL_MS, room.code, freshRoom.ver).run();
+      res = await db.prepare("UPDATE jgj_bb_rooms SET status = 'playing', first_seat = ?, turn_seat = ?, winner_seat = NULL, cards_json = NULL, picked_card = NULL, picked_seat = NULL, seat1_ms = ?, seat2_ms = ?, turn_started_at = ?, seat1_timeouts = 0, seat2_timeouts = 0, finish_reason = NULL, verdict_json = NULL, ver = ver + 1, updated_at = ?, expires_at = ? WHERE code = ? AND ver = ?")
+        .bind(firstSeat, firstSeat, CLOCK_MS, CLOCK_MS, t2, t2, t2 + ROOM_TTL_MS, room.code, freshRoom.ver).run();
     } else {
       const roles = shuffledRoles();
       res = await db.prepare("UPDATE jgj_bb_rooms SET status = 'draw', first_seat = NULL, turn_seat = NULL, winner_seat = NULL, cards_json = ?, picked_card = NULL, picked_seat = NULL, ver = ver + 1, updated_at = ?, expires_at = ? WHERE code = ? AND ver = ?")
@@ -558,8 +821,8 @@ async function actionDrawCard(db, room, meSeat, body, now) {
 
   const role = cards[card];
   const firstSeat = role === '선공' ? meSeat : otherSeat(meSeat);
-  const res = await db.prepare("UPDATE jgj_bb_rooms SET status = 'playing', first_seat = ?, turn_seat = ?, picked_card = ?, picked_seat = ?, winner_seat = NULL, ver = ver + 1, updated_at = ?, expires_at = ? WHERE code = ? AND ver = ?")
-    .bind(firstSeat, firstSeat, card, meSeat, now, now + ROOM_TTL_MS, room.code, room.ver).run();
+  const res = await db.prepare("UPDATE jgj_bb_rooms SET status = 'playing', first_seat = ?, turn_seat = ?, picked_card = ?, picked_seat = ?, winner_seat = NULL, seat1_ms = ?, seat2_ms = ?, turn_started_at = ?, seat1_timeouts = 0, seat2_timeouts = 0, finish_reason = NULL, verdict_json = NULL, ver = ver + 1, updated_at = ?, expires_at = ? WHERE code = ? AND ver = ?")
+    .bind(firstSeat, firstSeat, card, meSeat, CLOCK_MS, CLOCK_MS, now, now, now + ROOM_TTL_MS, room.code, room.ver).run();
   if (!changedOne(res)) return fail(409, 'conflict', '다른 화면에서 먼저 처리됐어요.');
 
   const state = await getStateFor(db, room.code, meSeat);
@@ -599,13 +862,25 @@ async function actionGuess(db, room, meSeat, body, now) {
   const list = Array.isArray(parsed) ? parsed : [];
   list.push({ seat: meSeat, guess: guess, s: strikes, b: balls, out: out });
 
-  const nextStatus = homeRun ? 'finished' : 'playing';
-  const nextWinner = homeRun ? meSeat : null;
-  const nextTurn = homeRun ? null : oppSeat;
+  // 이번 턴에 흐른 시간을 내 남은 시간에서 빼고(턴 시작 값 - 경과), 차례를 넘긴다.
+  const tsa = room.turn_started_at == null ? now : Number(room.turn_started_at);
+  let s1 = room.seat1_ms == null ? CLOCK_MS : Number(room.seat1_ms);
+  let s2 = room.seat2_ms == null ? CLOCK_MS : Number(room.seat2_ms);
+  const elapsed = Math.max(0, now - tsa);
+  if (meSeat === 1) s1 = Math.max(0, s1 - elapsed); else s2 = Math.max(0, s2 - elapsed);
 
-  const res = await db.prepare('UPDATE jgj_bb_rooms SET guesses_json = ?, status = ?, winner_seat = ?, turn_seat = ?, ver = ver + 1, updated_at = ?, expires_at = ? WHERE code = ? AND ver = ?')
-    .bind(JSON.stringify(list), nextStatus, nextWinner, nextTurn, now, now + ROOM_TTL_MS, room.code, room.ver).run();
-  if (!changedOne(res)) return fail(409, 'conflict', '다른 화면에서 먼저 처리됐어요.');
+  if (homeRun) {
+    const res = await db.prepare("UPDATE jgj_bb_rooms SET guesses_json = ?, status = 'finished', winner_seat = ?, turn_seat = NULL, seat1_ms = ?, seat2_ms = ?, turn_started_at = ?, finish_reason = 'home_run', verdict_json = NULL, ver = ver + 1, updated_at = ?, expires_at = ? WHERE code = ? AND ver = ?")
+      .bind(JSON.stringify(list), meSeat, s1, s2, now, now, now + ROOM_TTL_MS, room.code, room.ver).run();
+    if (!changedOne(res)) return fail(409, 'conflict', '다른 화면에서 먼저 처리됐어요.');
+  } else {
+    // 상대 시간이 이미 0이면 자동으로 다시 내 차례(연속 투구).
+    const oppMs = oppSeat === 1 ? s1 : s2;
+    const nextTurn = oppMs <= 0 ? meSeat : oppSeat;
+    const res = await db.prepare("UPDATE jgj_bb_rooms SET guesses_json = ?, status = 'playing', winner_seat = NULL, turn_seat = ?, seat1_ms = ?, seat2_ms = ?, turn_started_at = ?, ver = ver + 1, updated_at = ?, expires_at = ? WHERE code = ? AND ver = ?")
+      .bind(JSON.stringify(list), nextTurn, s1, s2, now, now, now + ROOM_TTL_MS, room.code, room.ver).run();
+    if (!changedOne(res)) return fail(409, 'conflict', '다른 화면에서 먼저 처리됐어요.');
+  }
 
   const state = await getStateFor(db, room.code, meSeat);
   return json({ ok: true, state: state }, 200);
@@ -626,8 +901,8 @@ async function actionSetName(db, room, meSeat, body, token) {
 async function actionRematch(db, room, meSeat, now) {
   if (room.status !== 'finished') return fail(409, 'bad_state', '한 판이 끝난 뒤에만 새로 시작할 수 있어요.');
 
-  const res = await db.prepare("UPDATE jgj_bb_rooms SET status = 'setup', guesses_json = '[]', cards_json = NULL, picked_card = NULL, picked_seat = NULL, first_seat = NULL, turn_seat = NULL, winner_seat = NULL, ver = ver + 1, updated_at = ?, expires_at = ? WHERE code = ? AND ver = ?")
-    .bind(now, now + ROOM_TTL_MS, room.code, room.ver).run();
+  const res = await db.prepare("UPDATE jgj_bb_rooms SET status = 'setup', guesses_json = '[]', cards_json = NULL, picked_card = NULL, picked_seat = NULL, first_seat = NULL, turn_seat = NULL, winner_seat = NULL, seat1_ms = ?, seat2_ms = ?, turn_started_at = ?, seat1_timeouts = 0, seat2_timeouts = 0, finish_reason = NULL, verdict_json = NULL, ver = ver + 1, updated_at = ?, expires_at = ? WHERE code = ? AND ver = ?")
+    .bind(CLOCK_MS, CLOCK_MS, now, now, now + ROOM_TTL_MS, room.code, room.ver).run();
   if (!changedOne(res)) return fail(409, 'conflict', '다른 화면에서 먼저 처리됐어요.');
 
   await db.prepare('UPDATE jgj_bb_players SET secret = NULL WHERE code = ?').bind(room.code).run();
@@ -647,7 +922,7 @@ async function handleAction(request, env) {
   const op = String(body.op || body.action || '');
 
   const now = Date.now();
-  const room = await loadRoom(db, code);
+  let room = await loadRoom(db, code);
   if (!room) return fail(404, 'no_room', '없는 방이에요. 코드를 다시 확인해 주세요.');
   if (Number(room.expires_at) < now) return fail(410, 'expired', '방이 만료됐어요. 새 방을 만들어 주세요.');
 
@@ -655,6 +930,9 @@ async function handleAction(request, env) {
   const me = await loadPlayerByToken(db, code, token);
   if (!me) return fail(401, 'auth', '방 정보를 확인할 수 없어요. 다시 입장해 주세요.');
   const meSeat = Number(me.seat);
+
+  // 어떤 action 이든 처리 전에 시계를 now 시점까지 정산한다(턴이 이미 넘어갔을 수 있음).
+  room = await settleClock(db, room, now);
 
   switch (op) {
     case 'set_rules':

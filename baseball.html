@@ -457,6 +457,14 @@
   .role-badge { display: inline-block; padding: 2px 7px; border-radius: 999px; background: rgba(255, 255, 255, .16); color: var(--cream); font-size: 10.5px; font-weight: 800; white-space: nowrap; }
   .sb-player.turn .role-badge { background: var(--gold); color: #3B2C0E; }
   .sb-turn { margin-top: 5px; color: var(--gold); font-size: 11.5px; font-weight: 800; }
+  .sb-clock-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 3px; }
+  .sb-clock { color: rgba(255, 248, 232, .78); font-size: 17px; font-weight: 900; letter-spacing: .01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .sb-player.turn .sb-clock { color: var(--cream); }
+  .sb-clock.low { color: var(--gold); }
+  .sb-clock.urgent { color: #FFC2B6; }
+  .sb-clock.out { color: rgba(255, 248, 232, .42); }
+  .sb-cd { display: inline-block; padding: 2px 8px; border-radius: 999px; background: var(--danger); color: #fff; font-size: 12px; font-weight: 900; white-space: nowrap; }
+  .sb-cd-banner { margin: 0 0 10px; padding: 8px 10px; border: 1px solid rgba(231, 197, 123, .55); border-radius: 12px; background: rgba(180, 69, 58, .38); color: #FFF3EF; text-align: center; font-size: 13px; font-weight: 900; word-break: keep-all; }
   .sb-vs { align-self: center; color: rgba(255, 248, 232, .55); font-size: 11px; font-weight: 900; }
   .sb-secret { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 12px; background: rgba(0, 0, 0, .14); }
   .sb-secret-label { color: rgba(255, 248, 232, .8); font-size: 11px; font-weight: 800; }
@@ -512,6 +520,17 @@
     box-shadow: var(--shadow);
   }
   .finish-banner.lose { border-color: #F0DDB5; background: linear-gradient(160deg, #FFFAF0, #FFF4DD); }
+  .finish-banner.draw { border-color: #E8D7A8; background: linear-gradient(160deg, #FFFCF2, #FFF3D6); }
+  .verdict-table { display: flex; flex-direction: column; gap: 6px; }
+  .vb-row { display: grid; grid-template-columns: minmax(0, 1.5fr) .6fr .4fr .95fr .95fr; align-items: center; gap: 4px; padding: 7px 8px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--text); font-size: 12.5px; font-weight: 700; }
+  .vb-row.vb-head { padding: 0 8px; border: 0; background: transparent; color: var(--muted); font-size: 11.5px; font-weight: 800; }
+  .vb-row.winner { border-color: #9BD6B2; background: var(--tint); }
+  .vb-name { min-width: 0; color: var(--ink); font-weight: 900; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .vb-tag { margin-left: 4px; padding: 1px 6px; border-radius: 999px; background: var(--green); color: #fff; font-size: 10px; font-weight: 900; vertical-align: 1px; }
+  .vb-tag.draw { background: var(--gold); color: #3B2C0E; }
+  .vb-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .vb-pos { text-align: center; color: var(--green-d); font-size: 12px; font-weight: 900; white-space: nowrap; }
+  .vb-legend { margin: 8px 0 0; color: var(--muted); font-size: 11.5px; line-height: 1.5; word-break: keep-all; }
   .finish-title {
     margin: 0 0 6px;
     color: var(--ink);
@@ -573,6 +592,9 @@
           <li>3~4자리 숫자, <strong>중복 금지</strong> · <strong>첫 자리에는 0이 오지 않아요</strong>(0은 둘째 자리부터)</li>
           <li><strong>S</strong> 숫자와 자리가 모두 맞음 · <strong>B</strong> 숫자는 있지만 자리가 다름 · <strong>OUT</strong> 하나도 안 맞음</li>
           <li>번갈아 투구해서 <strong>자리와 숫자를 다 맞히면 4 스트라이크!!</strong> · 먼저 다 맞히면 승리! (3자리면 3 스트라이크)</li>
+          <li><strong>한 사람당 30분 시계</strong> — 내 차례일 때만 시간이 흘러요</li>
+          <li>남은 시간이 <strong>10분 이하</strong>가 되면 내 차례마다 <strong>투구 10초 초읽기</strong> · 10초를 넘기면 투구 없이 차례가 넘어가요</li>
+          <li>둘 다 30분을 다 쓰면 <strong>점수 판정</strong> — S×3점 + B×1점, 동점이면 S가 많은 쪽 → 높은 자리 스트라이크 → 높은 자리 볼 → 무승부</li>
           <li>경기가 끝나면 서로의 비밀 숫자를 공개해요</li>
           <li>새로고침해도 <strong>이어서 하기</strong>로 돌아올 수 있어요</li>
         </ul>
@@ -618,6 +640,14 @@
           </div>
           <div class="lock-note" id="firstLockNote"></div>
         </div>
+      </div>
+      <div class="card">
+        <div class="card-title">⏱ 시간 규칙</div>
+        <ul class="rules-list">
+          <li>한 사람당 30분 시계 — 내 차례일 때만 흘러요</li>
+          <li>남은 시간 10분 이하부터 내 차례마다 투구 10초 초읽기 · 넘기면 차례가 넘어가요</li>
+          <li>둘 다 30분을 다 쓰면 S×3 + B×1점으로 판정(동점 시 S↑ → 높은 자리 → 높은 볼 → 무승부)</li>
+        </ul>
       </div>
       <div class="card">
         <div class="card-title">내 비밀 숫자 정하기</div>
@@ -673,14 +703,17 @@
         <div class="sb-players">
           <div class="sb-player" id="sbMeCard">
             <div class="sb-name-row"><span class="sb-name" id="sbMeName">나</span><span class="role-badge" id="meRole">선공</span></div>
+            <div class="sb-clock-row"><span class="sb-clock" id="sbMeClock">30:00</span><span class="sb-cd" id="sbMeCd" hidden></span></div>
             <div class="sb-turn" id="meTurnDot" hidden>● 투구 중</div>
           </div>
           <div class="sb-vs">VS</div>
           <div class="sb-player" id="sbOppCard">
             <div class="sb-name-row"><span class="sb-name" id="sbOppName">짝꿍</span><span class="role-badge" id="oppRole">후공</span></div>
+            <div class="sb-clock-row"><span class="sb-clock" id="sbOppClock">30:00</span><span class="sb-cd" id="sbOppCd" hidden></span></div>
             <div class="sb-turn" id="oppTurnDot" hidden>● 투구 중</div>
           </div>
         </div>
+        <div class="sb-cd-banner" id="playCd" aria-live="polite" hidden></div>
         <div class="sb-secret">
           <span class="sb-secret-label">내 숫자</span>
           <div class="sb-tiles" id="playMySecretTiles"></div>
@@ -720,6 +753,11 @@
       <div class="finish-banner" id="finBanner" aria-live="assertive">
         <div class="finish-title" id="finTitle">경기 끝!</div>
         <div class="finish-sub" id="finSub"></div>
+      </div>
+      <div class="card" id="finVerdictCard" hidden>
+        <div class="card-title">⏱ 시간 종료 — 점수 판정</div>
+        <div class="verdict-table" id="finVerdictTable"></div>
+        <p class="vb-legend" id="finVerdictNote"></p>
       </div>
       <div class="card">
         <div class="card-title">서로의 비밀 숫자</div>
@@ -776,6 +814,10 @@
   var SESSION_KEY = 'jgj_baseball_session_v1';
   var POLL_MS = 2000;
   var REVEAL_MS = 1900;
+  var TICK_MS = 250;
+  var CLOCK_TOTAL_MS = 30 * 60 * 1000;
+  var COUNTDOWN_MS = 10 * 60 * 1000;
+  var COUNTDOWN_TURN_MS = 10 * 1000;
   var SCREENS = ['entry', 'waiting', 'setup', 'draw', 'playing', 'finished'];
 
   var session = null;
@@ -792,6 +834,8 @@
   var toastTimer = null;
   var pollErrorShown = false;
   var nameSaving = false;
+  var clockBase = null;
+  var cdNoticed = false;
 
   function $(id) { return document.getElementById(id); }
 
@@ -809,6 +853,101 @@
 
   function show(node, visible) {
     if (node) node.hidden = !visible;
+  }
+
+  function otherSeatOf(seat) {
+    return Number(seat) === 1 ? 2 : 1;
+  }
+
+  function fmtClock(ms) {
+    if (ms === null || ms === undefined || isNaN(ms)) return '--:--';
+    var sec = Math.max(0, Math.ceil(Number(ms) / 1000));
+    var m = Math.floor(sec / 60);
+    var s = sec % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+  }
+
+  // applyState 마다 서버 시각 기준의 시계를 기억하고, 로컬에서 1초씩 감소시켜 보여 준다.
+  function captureClock(next) {
+    if (!next || !next.clock) { clockBase = null; return; }
+    var msBy = {};
+    var seats = next.seats || [];
+    for (var i = 0; i < seats.length; i++) {
+      var s = seats[i];
+      msBy[Number(s.seat)] = (s.msLeft === null || s.msLeft === undefined) ? null : Number(s.msLeft);
+    }
+    clockBase = {
+      recvLocal: Date.now(),
+      status: next.status,
+      turnSeat: (next.turnSeat === null || next.turnSeat === undefined) ? null : Number(next.turnSeat),
+      meSeat: Number(next.meSeat),
+      ms: msBy,
+      turnLimitMs: (next.clock.turnLimitMs === null || next.clock.turnLimitMs === undefined) ? null : Number(next.clock.turnLimitMs),
+      turnTimeLeftMs: (next.clock.turnTimeLeftMs === null || next.clock.turnTimeLeftMs === undefined) ? null : Number(next.clock.turnTimeLeftMs),
+      countdownMs: (next.clock.countdownMs === null || next.clock.countdownMs === undefined) ? COUNTDOWN_MS : Number(next.clock.countdownMs)
+    };
+  }
+
+  function liveClock(seat) {
+    if (!clockBase) return null;
+    var base = clockBase.ms[Number(seat)];
+    if (base === null || base === undefined) return null;
+    if (clockBase.status !== 'playing') return base;
+    if (clockBase.turnSeat !== Number(seat)) return base;
+    var elapsed = Math.max(0, Date.now() - clockBase.recvLocal);
+    return Math.max(0, base - elapsed);
+  }
+
+  function liveCd() {
+    if (!clockBase || clockBase.status !== 'playing' || clockBase.turnLimitMs === null) return null;
+    var elapsed = Math.max(0, Date.now() - clockBase.recvLocal);
+    return Math.max(0, clockBase.turnTimeLeftMs - elapsed);
+  }
+
+  function paintClock(seat, isTurn, cd) {
+    var isMe = seat === clockBase.meSeat;
+    var node = $(isMe ? 'sbMeClock' : 'sbOppClock');
+    var cdNode = $(isMe ? 'sbMeCd' : 'sbOppCd');
+    if (node) {
+      var ms = liveClock(seat);
+      node.textContent = fmtClock(ms);
+      var cls = 'sb-clock';
+      if (ms !== null && ms <= 0) cls += ' out';
+      else if (isTurn && cd !== null) cls += ' urgent';
+      else if (ms !== null && ms <= clockBase.countdownMs) cls += ' low';
+      node.className = cls;
+    }
+    if (cdNode) {
+      if (isTurn && cd !== null) {
+        cdNode.textContent = '⏱ ' + Math.max(0, Math.ceil(cd / 1000)) + '초';
+        cdNode.hidden = false;
+      } else {
+        cdNode.hidden = true;
+        cdNode.textContent = '';
+      }
+    }
+  }
+
+  function tickClocks() {
+    var banner = $('playCd');
+    if (!state || state.status !== 'playing' || !clockBase) {
+      if (banner) banner.hidden = true;
+      return;
+    }
+    var cd = liveCd();
+    paintClock(1, clockBase.turnSeat === 1, cd);
+    paintClock(2, clockBase.turnSeat === 2, cd);
+    if (banner) {
+      if (cd !== null) {
+        var isMyTurn = clockBase.turnSeat === clockBase.meSeat;
+        var secLeft = Math.max(0, Math.ceil(cd / 1000));
+        banner.textContent = isMyTurn ? ('⏱ 초읽기 ' + secLeft + '초 — 10초 안에 투구해야 해요!') : ('⏱ ' + oppName() + ' 초읽기 ' + secLeft + '초…');
+        banner.hidden = false;
+      } else {
+        banner.hidden = true;
+        banner.textContent = '';
+      }
+    }
   }
 
   function toast(msg, kind) {
@@ -1260,9 +1399,25 @@
     for (var i = 0; i < Number(state.digits); i++) masks.push('?');
     renderTiles($('playOppSecretTiles'), masks, 'sb-tile masked');
 
-    $('playTurnMsg').textContent = myTurn ? '내 차례예요! ' + oppN + '의 숫자를 맞혀 보세요.' : oppSubj + ' 생각 중…';
-    $('playThinking').textContent = oppSubj + ' 생각 중…';
-    $('playWaitSub').textContent = oppN + '의 투구가 끝나면 내 차례가 돼요.';
+    var myLeft = liveClock(mySeat);
+    var oppLeft = liveClock(otherSeatOf(mySeat));
+    var cdNow = liveCd();
+    if (myTurn) {
+      if (cdNow !== null) $('playTurnMsg').textContent = '내 차례예요! ⏱ 초읽기 — 10초 안에 투구해야 해요!';
+      else if (oppLeft !== null && oppLeft <= 0) $('playTurnMsg').textContent = '내 차례예요! ' + oppN + '은 시간을 다 써서 내가 계속 투구해요.';
+      else $('playTurnMsg').textContent = '내 차례예요! ' + oppN + '의 숫자를 맞혀 보세요.';
+    } else if (myLeft !== null && myLeft <= 0) {
+      $('playTurnMsg').textContent = '내 시간을 다 썼어요 — ' + subj(oppN) + ' 마저 투구해요';
+    } else {
+      $('playTurnMsg').textContent = oppSubj + ' 생각 중…';
+    }
+    if (!myTurn && myLeft !== null && myLeft <= 0) {
+      $('playThinking').textContent = oppSubj + ' 마저 투구 중…';
+      $('playWaitSub').textContent = '내 시간을 모두 썼어요. ' + oppN + '의 시간이 끝나면 점수로 판정해요.';
+    } else {
+      $('playThinking').textContent = oppSubj + ' 생각 중…';
+      $('playWaitSub').textContent = oppN + '의 투구가 끝나면 내 차례가 돼요.';
+    }
     $('playHistMeTitle').textContent = myName();
     $('playHistOppTitle').textContent = oppN;
     show($('playInputArea'), myTurn);
@@ -1276,6 +1431,7 @@
       $('btnPitch').disabled = acting || !isValidInput(guessInput, digits);
     }
     renderHistoryInto($('playHistMe'), $('playHistOpp'), $('playHistCount'));
+    tickClocks();
   }
 
   function addGuessDigit(d) {
@@ -1295,14 +1451,72 @@
     render();
   }
 
+  function posDots(arr, digits) {
+    var out = '';
+    for (var i = 0; i < Number(digits); i++) {
+      out += (arr && arr[i]) ? '●' : '○';
+    }
+    return out;
+  }
+
+  // 시간 종료(time_up) 판정 표: 좌석별 점수 · S 합계 · 자리 · 볼 + 승자/무승부.
+  function renderVerdict(verdict) {
+    var card = $('finVerdictCard');
+    var box = $('finVerdictTable');
+    if (!card || !box) return;
+    if (!verdict || typeof verdict !== 'object') { show(card, false); return; }
+    show(card, true);
+    clear(box);
+    var digits = Number(verdict.digits || state.digits);
+    var winSeat = (verdict.winnerSeat === null || verdict.winnerSeat === undefined) ? null : Number(verdict.winnerSeat);
+    var head = el('div', 'vb-row vb-head');
+    head.appendChild(el('span', 'vb-name', '선수'));
+    head.appendChild(el('span', 'vb-num', '점수'));
+    head.appendChild(el('span', 'vb-num', 'S'));
+    head.appendChild(el('span', 'vb-pos', '자리'));
+    head.appendChild(el('span', 'vb-pos', '볼'));
+    box.appendChild(head);
+    var seats = (state.seats || []).slice().sort(function (a, b) { return Number(a.seat) - Number(b.seat); });
+    for (var i = 0; i < seats.length; i++) {
+      var s = seats[i];
+      var st = verdict.seats ? (verdict.seats[String(s.seat)] || verdict.seats[Number(s.seat)]) : null;
+      if (!st) continue;
+      var isWin = winSeat !== null && winSeat === Number(s.seat);
+      var row = el('div', 'vb-row' + (isWin ? ' winner' : ''));
+      var nameNode = el('span', 'vb-name', s.nickname ? String(s.nickname) : (s.isMe ? '나' : '짝꿍'));
+      if (isWin) nameNode.appendChild(el('span', 'vb-tag', '승리'));
+      else if (winSeat === null) nameNode.appendChild(el('span', 'vb-tag draw', '무승부'));
+      row.appendChild(nameNode);
+      row.appendChild(el('span', 'vb-num', String(Number(st.score) || 0)));
+      row.appendChild(el('span', 'vb-num', String(Number(st.totalS) || 0)));
+      row.appendChild(el('span', 'vb-pos', posDots(st.strikePos, digits)));
+      row.appendChild(el('span', 'vb-pos', posDots(st.ballPos, digits)));
+      box.appendChild(row);
+    }
+    $('finVerdictNote').textContent = '자리·볼은 ' + (digits === 4 ? '천·백·십·일' : '백·십·일') + ' 자리 순, ●=있었음 ○=없음 · 판정: ' + String(verdict.tiebreakLabel || '');
+  }
+
   function renderFinished() {
     var mySeat = Number(state.meSeat);
-    var iWon = Number(state.winnerSeat) === mySeat;
     var oppN = oppName();
+    var verdict = (state.verdict && typeof state.verdict === 'object') ? state.verdict : null;
+    var isTimeUp = state.finishReason === 'time_up' || Boolean(verdict && verdict.type === 'time_up');
     var banner = $('finBanner');
-    banner.className = 'finish-banner ' + (iWon ? 'win' : 'lose');
-    $('finTitle').textContent = iWon ? '🎉 ' + Number(state.digits) + ' 스트라이크!! 내가 이겼어요!' : '아쉽게 졌어요 — ' + subj(oppN) + ' 먼저 맞혔어요';
-    $('finSub').textContent = iWon ? oppN + '의 숫자를 먼저 맞혔어요!' : '다음 판에 다시 이겨 봐요!';
+    if (isTimeUp) {
+      var winSeat = (state.winnerSeat === null || state.winnerSeat === undefined) ? null : Number(state.winnerSeat);
+      var isDraw = winSeat === null;
+      var iWonT = !isDraw && winSeat === mySeat;
+      banner.className = 'finish-banner ' + (isDraw ? 'draw' : (iWonT ? 'win' : 'lose'));
+      $('finTitle').textContent = isDraw ? '⏰ 시간 종료 — 무승부!' : (iWonT ? '⏰ 시간 종료 — 점수로 이겼어요!' : '⏰ 시간 종료 — 점수로 졌어요');
+      $('finSub').textContent = isDraw ? '점수·S·자리·볼까지 모두 같았어요' : ('판정: ' + String((verdict && verdict.tiebreakLabel) || '점수') + ' · S×3 + B×1 점수 판정');
+      renderVerdict(verdict);
+    } else {
+      var iWon = Number(state.winnerSeat) === mySeat;
+      banner.className = 'finish-banner ' + (iWon ? 'win' : 'lose');
+      $('finTitle').textContent = iWon ? '🎉 ' + Number(state.digits) + ' 스트라이크!! 내가 이겼어요!' : '아쉽게 졌어요 — ' + subj(oppN) + ' 먼저 맞혔어요';
+      $('finSub').textContent = iWon ? oppN + '의 숫자를 먼저 맞혔어요!' : '다음 판에 다시 이겨 봐요!';
+      renderVerdict(null);
+    }
 
     var box = $('finSecrets');
     clear(box);
@@ -1310,11 +1524,13 @@
     for (var i = 0; i < seats.length; i++) {
       var s = seats[i];
       var isWinner = Number(state.winnerSeat) === Number(s.seat);
+      var isDrawRow = isTimeUp && (state.winnerSeat === null || state.winnerSeat === undefined);
       var card = el('div', 'fin-secret-card' + (isWinner ? ' winner' : ''));
       var top = el('div', 'fin-secret-top');
       var label = s.nickname ? String(s.nickname) : (s.isMe ? '나' : '짝꿍');
       top.appendChild(el('span', 'fin-secret-name', label));
-      top.appendChild(el('span', isWinner ? 'win-badge' : 'role-badge', isWinner ? '승리' : (Number(state.firstSeat) === Number(s.seat) ? '선공' : '후공')));
+      var badgeText = isWinner ? '승리' : (isDrawRow ? '무승부' : (Number(state.firstSeat) === Number(s.seat) ? '선공' : '후공'));
+      top.appendChild(el('span', isWinner ? 'win-badge' : 'role-badge', badgeText));
       card.appendChild(top);
       var tiles = el('div', 'secret-tiles');
       renderTiles(tiles, (s.secret ? String(s.secret) : '').split(''), 'secret-tile');
@@ -1339,6 +1555,42 @@
     }
     syncUrl(next.code);
 
+    captureClock(next);
+    if (next.status === 'setup' || next.status === 'draw' || next.status === 'waiting') cdNoticed = false;
+    // 시계 이벤트 안내: 초읽기 시간 초과(턴 넘김), 시간 소진
+    if (old && prevStatus === 'playing' && next.status === 'playing' && old.seats && next.seats) {
+      var mySeatNow = Number(next.meSeat);
+      var oppNow = otherSeatOf(mySeatNow);
+      var oldTO = {}, newTO = {}, oldMs = {}, newMs = {};
+      var ci, cj, ocs, ncs;
+      for (ci = 0; ci < old.seats.length; ci++) {
+        ocs = old.seats[ci];
+        oldTO[Number(ocs.seat)] = Number(ocs.timeouts) || 0;
+        oldMs[Number(ocs.seat)] = (ocs.msLeft === null || ocs.msLeft === undefined) ? null : Number(ocs.msLeft);
+      }
+      for (cj = 0; cj < next.seats.length; cj++) {
+        ncs = next.seats[cj];
+        newTO[Number(ncs.seat)] = Number(ncs.timeouts) || 0;
+        newMs[Number(ncs.seat)] = (ncs.msLeft === null || ncs.msLeft === undefined) ? null : Number(ncs.msLeft);
+      }
+      if (newTO[mySeatNow] > oldTO[mySeatNow]) toast('⏱ 초읽기 시간 초과 — 차례가 넘어갔어요');
+      else if (newTO[oppNow] > oldTO[oppNow]) toast('⏱ ' + oppName() + ' 초읽기 시간 초과 — 차례가 넘어왔어요');
+      if (oldMs[mySeatNow] !== null && oldMs[mySeatNow] > 0 && newMs[mySeatNow] === 0) toast('⏰ 내 시간을 다 썼어요 — 더 이상 투구할 수 없어요');
+      if (oldMs[oppNow] !== null && oldMs[oppNow] > 0 && newMs[oppNow] === 0) toast('⏰ ' + oppName() + '의 시간이 다 됐어요');
+    }
+    // 내 남은 시간이 10분 이하가 된 순간 1회 안내
+    if (next.status === 'playing' && next.clock && next.seats) {
+      var meNow = Number(next.meSeat);
+      var cdMsNow = (next.clock.countdownMs === null || next.clock.countdownMs === undefined) ? COUNTDOWN_MS : Number(next.clock.countdownMs);
+      for (var ck = 0; ck < next.seats.length; ck++) {
+        var sk = next.seats[ck];
+        if (Number(sk.seat) === meNow && sk.msLeft !== null && sk.msLeft !== undefined && Number(sk.msLeft) <= cdMsNow && !cdNoticed) {
+          cdNoticed = true;
+          toast('⏱ 남은 시간 10분 이하 — 이제 내 차례마다 10초 초읽기예요');
+        }
+      }
+    }
+
     if (prevStatus === 'draw' && next.status === 'playing' && next.firstMode === 'random' && next.draw && next.draw.picked) {
       revealUntil = Date.now() + REVEAL_MS;
     }
@@ -1362,6 +1614,7 @@
     if (next.status === 'draw') drawBusy = false;
 
     render();
+    tickClocks();
     if (revealUntil > 0) {
       var delay = revealUntil - Date.now();
       if (delay > 0) {
@@ -1756,6 +2009,7 @@
       }
     });
     window.addEventListener('keydown', onGlobalKey);
+    setInterval(tickClocks, TICK_MS);
 
     showScreen('entry');
   }
