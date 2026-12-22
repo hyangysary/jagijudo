@@ -704,7 +704,7 @@
           <p class="slot-note">첫 자리에는 0이 올 수 없어요 (0은 둘째 자리부터)</p>
           <div class="keypad" id="secretKeypad"></div>
           <div class="btn-row">
-            <button type="button" id="btnSecretRandom" class="btn soft">🎲 랜덤</button>
+            <button type="button" id="btnSecretRandom" class="btn soft" title="무작위 숫자를 입력칸에 채워요 · 마음에 들면 정하기">🎲 랜덤</button>
             <button type="button" id="btnSecretSubmit" class="btn primary" disabled>정하기</button>
           </div>
           <button type="button" id="btnSecretCancel" class="btn link-btn" hidden>취소</button>
@@ -1743,10 +1743,45 @@
     });
   }
 
-  function submitSecret(useRandom) {
+  // 0..n-1 무작위 정수 (crypto 우선, 없으면 Math.random)
+  function randomBelow(n) {
+    if (n <= 1) return 0;
+    try {
+      if (typeof crypto !== 'undefined' && crypto && crypto.getRandomValues) {
+        var buf = new Uint32Array(1);
+        crypto.getRandomValues(buf);
+        return buf[0] % n;
+      }
+    } catch (e) {}
+    return Math.floor(Math.random() * n);
+  }
+
+  // 자릿수에 맞는 무작위 비밀 숫자 배열(문자열 1글자씩) — 첫 자리 1~9, 중복 없음
+  function randomSecretDigits(digits) {
+    var pool = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+    var out = [];
+    var n = Number(digits);
+    var i, from, idx;
+    for (i = 0; i < n; i++) {
+      from = i === 0 ? 1 : 0; // 첫 자리에는 0을 쓰지 않는다
+      idx = from + randomBelow(pool.length - from);
+      out.push(pool[idx]);
+      pool.splice(idx, 1);
+    }
+    return out;
+  }
+
+  // 🎲 랜덤 = 바로 제출하지 않고 입력칸만 채운다.
+  // 상대가 준비됐든 아니든 동작이 같고(순서 무관), '정하기'를 눌러야 제출된다.
+  function fillRandomSecret() {
+    if (!state || state.status !== 'setup' || acting || !secretEditing) return;
+    secretInput = randomSecretDigits(Number(state.digits));
+    render();
+  }
+
+  function submitSecret() {
     if (!state || state.status !== 'setup' || acting) return Promise.resolve(null);
-    if (!useRandom && !isValidInput(secretInput, Number(state.digits))) return Promise.resolve(null);
-    if (useRandom) return doAction({ op: 'set_secret', random: true });
+    if (!isValidInput(secretInput, Number(state.digits))) return Promise.resolve(null);
     return doAction({ op: 'set_secret', secret: secretInput.join('') });
   }
 
@@ -2077,7 +2112,7 @@
     if (state.status === 'setup' && secretEditing) {
       if (/^[0-9]$/.test(key)) { ev.preventDefault(); addSecretDigit(key); }
       else if (key === 'Backspace') { ev.preventDefault(); removeSecretDigit(); }
-      else if (key === 'Enter') { ev.preventDefault(); if (!$('btnSecretSubmit').disabled) submitSecret(false); }
+      else if (key === 'Enter') { ev.preventDefault(); if (!$('btnSecretSubmit').disabled) submitSecret(); }
     } else if (state.status === 'playing' && Number(state.turnSeat) === Number(state.meSeat)) {
       if (/^[0-9]$/.test(key)) { ev.preventDefault(); addGuessDigit(key); }
       else if (key === 'Backspace') { ev.preventDefault(); removeGuessDigit(); }
@@ -2278,8 +2313,8 @@
       secretInput = state && state.mySecret ? String(state.mySecret).split('') : [];
       render();
     });
-    $('btnSecretRandom').addEventListener('click', function () { submitSecret(true); });
-    $('btnSecretSubmit').addEventListener('click', function () { submitSecret(false); });
+    $('btnSecretRandom').addEventListener('click', fillRandomSecret);
+    $('btnSecretSubmit').addEventListener('click', submitSecret);
 
     $('drawCard0').addEventListener('click', function () { chooseCard(0); });
     $('drawCard1').addEventListener('click', function () { chooseCard(1); });
