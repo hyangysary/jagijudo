@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>영단어 스피드 암기 | 자기주도학습관</title>
+<meta name="description" content="3개씩 5초 릴레이 순간 암기 → 독해 → 채점 → 틀린 단어 반복" />
+<meta name="theme-color" content="#24503B" />
+<link rel="manifest" href="/voca-manifest.webmanifest" />
+<link rel="apple-touch-icon" href="/voca-icon-180.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="향기살이 영단어" />
+<meta name="mobile-web-app-capable" content="yes" />
+
+<!-- 카카오톡 / SNS 공유 썸네일 메타태그 (OG) -->
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="향기살이 자기주도학습관" />
+<meta property="og:locale" content="ko_KR" />
+<meta property="og:url" content="https://jagijudo.com/voca" />
+<meta property="og:title" content="⚡ 영단어 스피드 암기 | 자기주도학습관" />
+<meta property="og:description" content="3개씩 5초 순간 암기 → 독해 → 다지기 · 로그인 없음" />
+<meta property="og:image" content="https://jagijudo.com/voca-og.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", "Noto Sans KR", sans-serif; background: #FCFCF9; color: #0f172a; line-height: 1.5; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 14px 14px 90px; }
+  header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  header a { color: #2F8A57; font-weight: 800; text-decoration: none; font-size: 13px; }
+  h1 { font-size: 19px; margin: 0; }
+  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 16px; margin-bottom: 12px; }
+  .muted { color: #64748b; font-size: 13px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip { padding: 8px 12px; border-radius: 999px; border: 1px solid #cbd5e1; background: #fff; font-weight: 800; font-size: 13px; cursor: pointer; }
+  .chip.on { background: #2F8A57; color: #fff; border-color: #2F8A57; }
+  .btn { display: block; width: 100%; padding: 14px; border: 0; border-radius: 14px; font-weight: 900; font-size: 15px; cursor: pointer; margin-top: 10px; }
+  .primary { background: #2F8A57; color: #fff; }
+  .ghost { background: #fff; color: #1e293b; border: 1px solid #cbd5e1; }
+  .warn { background: #fef3c7; color: #92400e; }
+  .grid10 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .slot { aspect-ratio: 1; border-radius: 14px; border: 1px solid #cbd5e1; background: #fff; font-weight: 900; font-size: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; }
+  .slot small { font-size: 9px; font-weight: 700; color: #94a3b8; }
+  .slot.off { background: #f8fafc; color: #cbd5e1; cursor: default; }
+  .slot.done { border-color: #4FA374; background: #F3FAF5; }
+  .passage { font-size: 16px; line-height: 1.9; }
+  mark { background: #fde68a; padding: 0 2px; border-radius: 4px; font-weight: 800; }
+  .relay { text-align: center; padding: 26px 10px; }
+  .relay .w { font-size: 30px; font-weight: 900; color: #0f172a; margin: 6px 0 0; }
+  .relay .m { font-size: 16px; color: #2F8A57; font-weight: 700; margin-bottom: 10px; }
+  .bar { height: 8px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin: 14px 0 6px; }
+  .bar i { display: block; height: 100%; background: #2F8A57; width: 100%; transition: width linear; }
+  .sent { border-top: 1px dashed #e2e8f0; padding: 12px 0; }
+  .sent:first-child { border-top: 0; }
+  textarea { width: 100%; border: 1px solid #cbd5e1; border-radius: 10px; padding: 9px; font-size: 14px; font-family: inherit; min-height: 54px; }
+  .ko { display: none; margin-top: 6px; background: #EDF7F0; border-radius: 10px; padding: 8px 10px; font-size: 14px; color: #1E3D2B; }
+  .opt { display: block; width: 100%; text-align: left; padding: 14px; border-radius: 12px; border: 1px solid #cbd5e1; background: #fff; font-size: 15px; font-weight: 700; margin-top: 8px; cursor: pointer; }
+  .opt.right { background: #dcfce7; border-color: #22c55e; }
+  .opt.wrong { background: #fee2e2; border-color: #ef4444; }
+  .big { font-size: 42px; font-weight: 900; color: #2F8A57; text-align: center; }
+  .wlist { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .wlist span { background: #fee2e2; color: #991b1b; border-radius: 8px; padding: 4px 8px; font-size: 13px; font-weight: 800; }
+  .hide { display: none !important; }
+  .steps { display: flex; gap: 4px; margin-bottom: 12px; }
+  .steps b { flex: 1; height: 5px; border-radius: 9px; background: #cbd5e1; }
+  .steps b.on { background: #2F8A57; }
+  select { padding: 9px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 14px; }
+  .foot { margin-top: 22px; color: #64748b; text-align: center; font-size: 11.5px; }
+  .install-card { padding: 14px 16px; }
+  .install-card .card-title { font-weight: 900; margin-bottom: 6px; }
+  .install-card .muted { margin: 0 0 10px; }
+  .install-card .btn { margin-top: 0; min-height: 44px; font-size: 14px; }
+  .install-tip { margin: 0; color: #1e293b; font-size: 12.5px; font-weight: 700; text-align: center; word-break: keep-all; }
+  [hidden] { display: none !important; }
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;900&family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style id="ej-theme">
+  /* ejgjd 본 화면과 같은 싱그러운 초록 톤 (이 블록을 지우면 모양만 예전으로) */
+  body { font-family: "Noto Sans KR", -apple-system, "Malgun Gothic", sans-serif; color: #2E3833; }
+  h1, h2 { font-family: "Noto Serif KR", serif; color: #1E3D2B; letter-spacing: -0.02em; }
+  header { padding-bottom: 10px; border-bottom: 1px solid #E0ECE4; margin-bottom: 14px; }
+  header a { color: #2F8A57; padding: 6px 12px; border: 1px solid #E0ECE4; border-radius: 999px; background: #fff; }
+  .card { border-color: #E0ECE4; box-shadow: 0 8px 22px -16px rgba(47,138,87,.18); }
+  .chip { border-color: #D8E3DC; }
+  .chip.on { box-shadow: 0 6px 14px -8px rgba(47,138,87,.5); }
+  .primary { box-shadow: 0 10px 22px -12px rgba(47,138,87,.5); }
+  .primary:hover { background: #277549; }
+  .ghost { border-color: #D8E3DC; }
+  .ghost:hover { background: #F3FAF5; }
+  .slot { border-color: #D8E3DC; }
+  .opt { border-color: #D8E3DC; }
+  .steps b { background: #DCE7E0; }
+  mark { background: #FBEFC4; }
+  .relay .w { color: #1E3D2B; font-family: "Noto Serif KR", serif; }
+  .ko { color: #1E3D2B; }
+  select, textarea { border-color: #D8E3DC; }
+  select:focus, textarea:focus { outline: none; border-color: #2F8A57; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>⚡ 영단어 스피드 암기</h1>
+    <a href="/" id="homeLink">홈 ↗</a>
+  </header>
+  <div id="who" class="muted" style="margin:-6px 0 10px"></div>
+  <div class="steps" id="steps"><b></b><b></b><b></b><b></b></div>
+
+  <!-- 선택 -->
+  <section id="sList">
+    <div class="card" style="background:#EDF7F0;border-color:#D8EEDF">
+      <div style="font-weight:900">🧭 자기주도 영단어</div>
+      <div class="muted" style="margin-top:4px">백 명이면 백 가지 공부가 있어요. <b>내가 공부할 교재를 가지고 와서</b> 기억의 못을 박고, 자주 스스로 다져요.</div>
+    </div>
+    <div class="card">
+      <div style="font-weight:900;margin-bottom:8px">학년</div>
+      <div class="row" id="bandChips"></div>
+      <div style="font-weight:900;margin:14px 0 8px">수준</div>
+      <div class="row" id="levelChips"></div>
+      <div class="row" style="margin-top:14px;align-items:center">
+        <span class="muted">기억의 못: 한 묶음 보여 주는 시간</span>
+        <select id="secSel"><option value="3">3초</option><option value="5" selected>5초</option><option value="7">7초</option></select>
+      </div>
+    </div>
+    <div class="card">
+      <div style="font-weight:900">📖 기본 예제</div>
+      <div class="muted" style="margin:4px 0 8px">고른 학년·수준의 기본 예제로 <b>📌 기억의 못 박기 → 독해 → 🔨 다지기</b>를 먼저 경험해요. (저작권이 끝난 이야기를 학년·수준에 맞게 고쳐 썼어요.)</div>
+      <div id="slots"></div>
+    </div>
+    <div class="card" style="border-color:#F4EAC9;background:#FFFBEF">
+      <div style="font-weight:900">🔨 기억의 못 다지기</div>
+      <div class="muted" style="margin:4px 0 8px">못은 단단한 머리에서 자꾸 빠지려고 헐렁해져요. 그래서 <b>자주, 내가 스스로</b> 다져요. 오늘 독해한 단어로 점검하고, 내 메모장에 모아 둔 단어도 붙여넣으면 <b>함께</b> 다질 수 있어요.</div>
+      <label id="todayWrap" style="display:flex;gap:8px;align-items:flex-start;font-size:14px;margin-bottom:8px"><input type="checkbox" id="todayChk" checked style="margin-top:4px"><span id="todayInfo"></span></label>
+      <textarea id="memoIn" placeholder="(선택) 내 메모 단어 붙여넣기&#10;- vine : 덩굴&#10;- give up : 포기하다&#10;reach = ~에 닿다"></textarea>
+      <div style="font-weight:800;font-size:13px;margin-top:10px">다지는 순서: ① 영어 → 한글 고르기 ② 한글 → 영어 고르기</div>
+      <button class="btn primary" onclick="V.memoHarden()">🔨 기억의 못 다지기 시작</button>
+    </div>
+    <div class="card">
+      <div style="font-weight:900">📷 내 교재로 하기 <span style="font-size:12px;color:#2F8A57">· 기본 예제로 익힌 뒤에</span></div>
+      <div class="muted" style="margin:4px 0 10px">지금 배우는 교과서·교재 영어 본문을 <b>최대 3장</b> 찍어 올리면, 위에서 고른 학년·수준에 맞춰 단어를(초5~6 9개 · 중1~2 20개 · 중3~고1 30개 · 고2~3 50개까지) 골라 <b>기본 예제와 같은 순서(📌 못 박기 → 독해 → 🔨 다지기)</b>로 이어져요. 사진은 AI(구글 Gemini)로 읽기만 하고 저장하지 않아요. <b>이름·연락처가 보이지 않게</b> 본문만 찍어 주세요.</div>
+      <input type="file" id="scanFiles" accept="image/*" multiple style="display:none" onchange="V.pickFiles(this)" />
+      <input type="file" id="scanCam" accept="image/*" capture="environment" style="display:none" onchange="V.pickFiles(this)" />
+      <div class="row" style="flex-wrap:nowrap;margin-bottom:8px">
+        <label style="flex:1;font-size:12px;font-weight:800;color:#334155">학년
+          <select id="scanBand" onchange="V.setBand(this.value)" style="width:100%;margin-top:3px"></select></label>
+        <label style="flex:1;font-size:12px;font-weight:800;color:#334155">수준
+          <select id="scanLevel" onchange="V.setLevel(this.value)" style="width:100%;margin-top:3px"></select></label>
+      </div>
+      <div class="row" id="scanThumbs" style="margin-bottom:6px"></div>
+      <div class="row" style="flex-wrap:nowrap">
+        <button class="btn ghost" style="margin-top:0;flex:1" onclick="document.getElementById('scanFiles').click()">🖼️ 업로드<br><span style="font-size:11px;font-weight:600">갤러리·파일에서 고르기</span></button>
+        <button class="btn ghost" id="camBtn" style="margin-top:0;flex:1" onclick="document.getElementById('scanCam').click()">📷 바로 찍기<br><span style="font-size:11px;font-weight:600">한 장씩 찍어 더하기</span></button>
+      </div>
+      <div class="muted" id="scanCount" style="margin-top:6px;font-size:12px">최대 3장까지 모을 수 있어요.</div>
+      <button class="btn primary" id="scanGo" onclick="V.scan()" disabled style="opacity:.5">✨ 내 지문 만들기</button>
+      <div id="scanMsg" class="muted" style="margin-top:8px"></div>
+      <div id="myList" style="margin-top:8px"></div>
+    </div>
+    <div class="card install-card" id="installCard" hidden>
+      <div class="card-title">📲 홈 화면에 추가</div>
+      <p class="muted">홈 화면에 추가하면 앱처럼 열려요. 주소창 없이 전체 화면으로 열려요.</p>
+      <button type="button" id="btnInstall" class="btn ghost" hidden>📲 홈 화면에 추가</button>
+      <p class="install-tip" id="iosInstallTip" hidden>iPhone: 공유 → 홈 화면에 추가</p>
+    </div>
+  </section>
+
+  <!-- 지문 -->
+  <section id="sPassage" class="hide">
+    <div class="card">
+      <div class="muted" id="pMeta"></div>
+      <h2 id="pTitle" style="margin:4px 0 10px;font-size:18px"></h2>
+      <div class="passage" id="pText"></div>
+    </div>
+    <div class="card hide" id="pMine">
+      <div style="font-weight:900">✏️ AI가 고른 단어 확인</div>
+      <div class="muted" style="margin:2px 0 6px">뜻이 이상하면 눌러서 고치고, 필요 없는 단어는 ✕로 빼요.</div>
+      <div id="pWordEdit"></div>
+    </div>
+    <div class="card">
+      <div style="font-weight:900">📌 기억의 못</div>
+      <div class="muted">독해하기 전에 단어 <b id="pCount"></b>개를 <b>3개씩 끊어</b> 순간 암기해 머릿속에 못을 박아요. 자신 없으면 몇 번이든 반복해요.</div>
+      <div style="font-weight:900;margin-top:10px">🔨 기억의 못 다지기</div>
+      <div class="muted">박은 못은 자꾸 헐렁해져요. 독해 뒤에 단어만 따로, <b>영어→한글</b> 이어서 <b>한글→영어</b> 두 방향으로 다져요. 외운 단어는 내 메모장에 보관했다가 <b>자주 꺼내 스스로 다져요.</b></div>
+    </div>
+    <button class="btn primary" onclick="V.startRelay()">📌 기억의 못 박기 (→ 독해 → 다지기)</button>
+    <button class="btn ghost" onclick="V.show('sList')">← 지문 다시 고르기</button>
+  </section>
+
+  <!-- 기억의 못: 릴레이 순간 암기 -->
+  <section id="sRelay" class="hide">
+    <div class="card relay">
+      <div class="muted" id="rInfo"></div>
+      <div id="rWords"></div>
+      <div class="bar"><i id="rBar"></i></div>
+      <div class="row" style="justify-content:center">
+        <button class="chip" onclick="V.repeatChunk()">🔁 이 묶음 다시</button>
+        <button class="chip" id="rPause" onclick="V.togglePause()">⏸ 멈춤</button>
+        <button class="chip" onclick="V.nextChunk()">다음 ▶</button>
+      </div>
+    </div>
+    <div id="rDone" class="hide">
+      <div class="card" style="text-align:center"><b>📌 못 박기 한 바퀴 끝!</b><div class="muted">자신 있으면 다음으로, 아직이면 한 번 더 돌려요.</div></div>
+      <button class="btn warn" onclick="V.startRelay(true)">🔁 자신 없어요 — 한 번 더</button>
+      <button class="btn primary" id="rGo" onclick="V.afterRelay()">자신 있어요 → 다음 단계</button>
+    </div>
+  </section>
+
+  <!-- 독해 -->
+  <section id="sRead" class="hide">
+    <div class="card"><div class="muted" id="readGuide">문장마다 해석을 써 보고, <b>해석 보기</b>로 맞춰 본 뒤 스스로 체크해요.</div></div>
+    <div class="card" id="readBox"></div>
+    <button class="btn primary" onclick="V.goHarden()">🔨 기억의 못 다지기로</button>
+  </section>
+
+  <!-- 다지기 문제 -->
+  <section id="sTest" class="hide">
+    <div class="card">
+      <div class="muted" id="tInfo"></div>
+      <div style="font-size:28px;font-weight:900;text-align:center;margin:14px 0" id="tWord"></div>
+      <div id="tOpts"></div>
+    </div>
+  </section>
+
+  <!-- 결과 · 보내기 -->
+  <section id="sResult" class="hide">
+    <div class="card">
+      <div class="big" id="resPct"></div>
+      <div style="text-align:center" class="muted" id="resInfo"></div>
+      <div id="resWrongWrap" style="margin-top:12px">
+        <div style="font-weight:900">다시 다질 단어</div>
+        <div class="wlist" id="resWrong"></div>
+      </div>
+      <div id="resSaved" class="muted" style="margin-top:10px"></div>
+    </div>
+    <button class="btn warn" id="btnWrong" onclick="V.retryWrong()">🔁 틀린 단어만 다시 못 박기 → 다지기</button>
+    <div class="card" style="background:#fefce8;border-color:#fde68a;margin-top:10px">
+      <div style="font-weight:900">📒 정리된 단어장, 내 메모장에 저장하기</div>
+      <div class="muted" style="margin-top:4px">이 프로그램은 단어장을 따로 보관하지 않아요. <b>복사·붙여넣기는 내가 직접</b> 해서 내가 쓰는 곳(네이버 메모, 카카오톡 나와의 채팅, 휴대폰 메모장 등)에 저장해요.</div>
+      <button class="btn primary" onclick="V.share()">📒 정리된 단어장 보기</button>
+      <div id="shareBox" class="hide" style="margin-top:10px">
+        <ol style="margin:0;padding-left:18px;font-size:13px;color:#334155;line-height:1.7">
+          <li>아래 단어장을 <b>길게 눌러 전체 선택 → 복사</b> (PC는 Ctrl+A → Ctrl+C)</li>
+          <li>내가 쓰는 곳에 <b>붙여넣기</b> — 네이버 메모 · 카카오톡 나와의 채팅 · 휴대폰 메모장</li>
+          <li>저장까지 눌러 <b>마무리는 내가 직접</b></li>
+        </ol>
+        <textarea id="shareText" readonly onfocus="this.select()" style="margin-top:8px;min-height:160px;font-size:13px"></textarea>
+        <div style="margin-top:10px;padding-top:10px;border-top:1px dashed #fde68a">
+          <div class="muted" style="font-size:12px;margin-bottom:6px">⏱ 바쁠 때는 한 번에 — 복사까지 해 주고 앱을 열어 줘요. 붙여넣기·저장은 내가 직접!</div>
+          <div class="row">
+            <button class="chip" onclick="V.quickSend('kakao')">💬 복사 + 카카오톡 열기</button>
+            <button class="chip" onclick="V.quickSend('naver')">🗒 복사 + 네이버 메모 열기</button>
+          </div>
+          <div id="quickMsg" style="margin-top:6px;font-size:12px;font-weight:800;color:#047857"></div>
+        </div>
+      </div>
+    </div>
+    <button class="btn ghost" onclick="V.show('sList')">다른 지문 하기</button>
+  </section>
+  <footer class="foot">향기살이 자기주도학습관 · 영단어 스피드 암기 · © 2026 주식회사 향기살이. All rights reserved.</footer>
+</div>
+
+<script src="/voca-data.js?v=20261208b"></script>
+<script>
+(function () {
+  'use strict';
+  var D = window.VOCA_DATA;
+  var sd = new URLSearchParams(location.search).get('sd') || '';
+    // ejgjd.com(학원)·jagijudo.com(공교육)은 각자 자기 서버·자기 AI 키를 씀. 그 밖의 주소에서 열면 ejgjd 서버 사용
+  var API = /(^|\.)(ejgjd|jagijudo)\.com$/.test(location.hostname) || location.hostname === 'localhost' ? '' : 'https://ejgjd.com';
+  var S = { band: D.bands[0].id, level: D.levels[0].id, p: null, list: [], idx: 0, timer: null, paused: false, round: 0, retry: false, place: 'choice', relayed: false };
+  var MYP = 'ejgjd_voca_mine';
+  var DONE = 'ejgjd_voca_done';
+  var TODAY = 'ejgjd_voca_today'; // 오늘 독해한 단어 (날짜가 바뀌면 자동으로 비움 · 단어장 보관용 아님)
+  var files = [];
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function load(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
+  function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function today() { return new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); }
+
+  var STEP = { sList: 0, sPassage: 0, sRelay: 1, sRead: 2, sTest: 3, sResult: 3 };
+  var ALL = ['sList', 'sPassage', 'sRelay', 'sRead', 'sTest', 'sResult'];
+  function show(id) {
+    clearTimer();
+    ALL.forEach(function (x) { $(x).classList.toggle('hide', x !== id); });
+    var n = STEP[id] || 0;
+    Array.prototype.forEach.call($('steps').children, function (b, i) { b.classList.toggle('on', i <= n); });
+    if (id === 'sList') renderList();
+    window.scrollTo(0, 0);
+  }
+
+  // ---------- 선택 ----------
+  function mine() { return load(MYP, []); }
+  function findPassage(id) {
+    return D.passages.filter(function (x) { return x.id === id; })[0] || mine().filter(function (x) { return x.id === id; })[0];
+  }
+  function renderList() {
+    $('bandChips').innerHTML = D.bands.map(function (b) { return '<button class="chip' + (b.id === S.band ? ' on' : '') + '" onclick="V.setBand(\'' + b.id + '\')">' + esc(b.name) + '</button>'; }).join('');
+    $('levelChips').innerHTML = D.levels.map(function (l) { return '<button class="chip' + (l.id === S.level ? ' on' : '') + '" onclick="V.setLevel(\'' + l.id + '\')">' + esc(l.name) + '</button>'; }).join('');
+    var done = load(DONE, {});
+    var p = D.passages.filter(function (x) { return x.band === S.band && x.level === S.level; })[0];
+    var html = p ? '<div style="display:flex;gap:8px;align-items:center"><div style="flex:1;min-width:0"><b>' + esc(p.title) + '</b><div class="muted" style="font-size:12px">' + esc(p.src || '') + (done[p.id] != null ? ' · 지난 결과 ' + done[p.id] + '%' : '') + '</div></div>' +
+      '<button class="chip on" onclick="V.open(\'' + p.id + '\')">기본 예제 시작</button></div>' : '<div class="muted">이 학년·수준 기본 예제는 준비 중이에요.</div>';
+    $('slots').innerHTML = html;
+    // 내 교재로 하기의 학년·수준 드롭다운 (위 버튼과 같은 값)
+    var wc = D.wordCount || {};
+    $('scanBand').innerHTML = D.bands.map(function (b) { return '<option value="' + b.id + '"' + (b.id === S.band ? ' selected' : '') + '>' + esc(b.name) + (wc[b.id] ? ' (' + wc[b.id] + '개)' : '') + '</option>'; }).join('');
+    $('scanLevel').innerHTML = D.levels.map(function (l) { return '<option value="' + l.id + '"' + (l.id === S.level ? ' selected' : '') + '>' + esc(l.name) + '</option>'; }).join('');
+    var t = todayData();
+    $('todayChk').disabled = !t.words.length;
+    $('todayChk').checked = t.words.length > 0;
+    $('todayInfo').innerHTML = t.words.length
+      ? '오늘 독해한 단어 <b>' + t.words.length + '개</b> 포함 <span class="muted">(' + esc(t.titles.join(', ')) + ')</span>'
+      : '<span class="muted">오늘 독해한 단어가 아직 없어요. 지문을 독해하면 여기에 모여요.</span>';
+    var my = mine();
+    $('myList').innerHTML = my.length ? '<div style="font-weight:800;font-size:13px;margin-bottom:4px">내가 만든 지문</div>' + my.map(function (p) {
+      var d = done[p.id];
+      return '<div style="display:flex;gap:6px;align-items:center;border-top:1px dashed #e2e8f0;padding:7px 0"><div style="flex:1;min-width:0"><b>' + esc(p.title) + '</b> <span class="muted">' + esc(p.date) + (d != null ? ' · ' + d + '%' : '') + '</span></div>' +
+        '<button class="chip" onclick="V.open(\'' + p.id + '\')">열기</button><button class="chip" onclick="V.delMine(\'' + p.id + '\')">✕</button></div>';
+    }).join('') : '';
+  }
+
+  function highlight(text, words) {
+    var forms = [];
+    words.forEach(function (w) { (w.hl || [w.w]).forEach(function (f) { forms.push(f); }); });
+    forms.sort(function (a, b) { return b.length - a.length; });
+    var out = esc(text);
+    forms.forEach(function (f) {
+      var re = new RegExp('\\b(' + f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')\\b', 'g');
+      out = out.replace(re, '<mark>$1</mark>');
+    });
+    return out;
+  }
+
+  function open(id) {
+    S.p = findPassage(id);
+    if (!S.p) return;
+    var band = D.bands.filter(function (b) { return b.id === S.p.band; })[0] || D.bands[0];
+    var lv = D.levels.filter(function (l) { return l.id === S.p.level; })[0] || D.levels[0];
+    $('pMeta').textContent = band.name + ' · ' + lv.name + ' · ' + (S.p.mine ? '📷 내 교재 (' + S.p.date + ')' : '📖 기본 예제 · ' + (S.p.src || ''));
+    $('pTitle').textContent = S.p.title;
+    $('pText').innerHTML = S.p.sentences.map(function (s) { return highlight(s.en, S.p.words); }).join(' ');
+    $('pCount').textContent = S.p.words.length;
+    $('pMine').classList.toggle('hide', !S.p.mine);
+    if (S.p.mine) renderWordEdit();
+    S.retry = false; S.relayed = false; S.readMarks = {}; S.t0 = 0; S.round = 0;
+    show('sPassage');
+  }
+
+  // 내 메모(카톡·네이버 메모에 저장해 둔 단어)를 붙여넣어 다지기
+  function memoHarden() {
+    var words = [], seen = {};
+    function add(w, m) {
+      var k = w.toLowerCase();
+      if (!w || !m || seen[k]) return;
+      seen[k] = 1; words.push({ w: w.slice(0, 40), m: m.slice(0, 40) });
+    }
+    var t = todayData();
+    var useToday = $('todayChk').checked && t.words.length;
+    if (useToday) t.words.forEach(function (w) { add(w.w, w.m); });
+    var fromMemo = 0;
+    String($('memoIn').value || '').split(/\n/).forEach(function (line) {
+      var m = line.replace(/^\s*[-•*·\d.)]+\s*/, '').match(/^([A-Za-z][A-Za-z '\-]*?)\s*[:=\-–—]\s*(.+)$/);
+      if (!m) return;
+      var before = words.length; add(m[1].trim(), m[2].trim()); if (words.length > before) fromMemo++;
+    });
+    if (words.length < 2) return alert('다질 단어가 2개 이상 있어야 해요.\n지문을 독해하거나, 내 메모 단어를 "영어 : 뜻" 형식으로 붙여넣어 주세요.');
+    var parts = [];
+    if (useToday) parts.push('오늘 독해 ' + (words.length - fromMemo) + '개');
+    if (fromMemo) parts.push('내 메모 ' + fromMemo + '개');
+    S.p = { id: 'memo-' + today(), title: '기억의 못 다지기 (' + parts.join(' + ') + ')', memo: true, sentences: [], words: words.slice(0, 60) };
+    S.retry = false; S.relayed = false; S.readMarks = {}; S.t0 = 0; S.round = 0;
+    startHarden();
+  }
+
+  // ---------- 내 교재 사진 → 지문 ----------
+  // 업로드·바로 찍기 모두 최대 3장까지 모아 둠 (찍기는 한 장씩 더하기)
+  function pickFiles(input) {
+    var picked = Array.prototype.slice.call(input.files || []);
+    var room = 3 - files.length;
+    if (picked.length > room) alert('사진은 3장까지예요. ' + (room > 0 ? '앞의 ' + room + '장만 더할게요.' : '먼저 사진을 빼 주세요.'));
+    files = files.concat(picked.slice(0, Math.max(0, room)));
+    input.value = '';
+    renderThumbs();
+  }
+  function renderThumbs() {
+    $('scanThumbs').innerHTML = files.map(function (f, i) {
+      return '<span style="position:relative;display:inline-block"><img src="' + URL.createObjectURL(f) + '" style="width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid #cbd5e1">' +
+        '<button onclick="V.removeFile(' + i + ')" style="position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:0;background:#0f172a;color:#fff;font-size:12px;cursor:pointer">✕</button></span>';
+    }).join('');
+    $('scanGo').disabled = !files.length; $('scanGo').style.opacity = files.length ? 1 : .5;
+    $('scanCount').textContent = files.length ? files.length + ' / 3장 준비됨' + (files.length < 3 ? ' · 더 찍거나 올릴 수 있어요' : '') : '최대 3장까지 모을 수 있어요.';
+  }
+  function removeFile(i) { files.splice(i, 1); renderThumbs(); }
+  function shrink(file) {
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      img.onload = function () {
+        var max = 1280, w = img.width, h = img.height, r = Math.min(1, max / Math.max(w, h)); // 글자 읽기에 충분하고 서버 부담은 적게
+        var c = document.createElement('canvas'); c.width = Math.round(w * r); c.height = Math.round(h * r);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(img.src);
+        resolve(c.toDataURL('image/jpeg', 0.7));
+      };
+      img.onerror = function () { reject(new Error('사진을 열 수 없어요.')); };
+      img.src = URL.createObjectURL(file);
+    });
+  }
+  function scan() {
+    if (!files.length) return;
+    $('scanGo').disabled = true; $('scanGo').style.opacity = .5;
+    $('scanMsg').textContent = '⏳ 사진에서 지문을 읽고 단어를 고르는 중… (10~30초)';
+    Promise.all(files.map(shrink)).then(function (images) {
+      return fetch(API + '/api/voca/scan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ images: images, band: S.band, level: S.level, sd: sd }) });
+    }).then(function (r) {
+      return r.text().then(function (t) {
+        try { return JSON.parse(t); } catch (e) {
+          var hint = (t.match(/<title>([^<]{0,80})/i) || [])[1] || (t.match(/Error\s*\d{3,4}[^<]{0,60}/) || [])[0] || '';
+          return { success: false, error: (r.status === 524 || r.status === 504 ? 'AI가 너무 오래 걸려 끊겼어요. 사진을 1~2장으로 줄여 다시 해 주세요.' : r.status === 413 ? '사진 용량이 너무 커요. 장수를 줄여 주세요.' : '서버 응답 오류 (HTTP ' + r.status + '). 잠시 후 다시 해 주세요.') + (hint ? ' [' + hint.trim() + ']' : '') };
+        }
+      });
+    }).then(function (j) {
+      $('scanGo').disabled = false; $('scanGo').style.opacity = 1;
+      if (!j.success) { $('scanMsg').textContent = '⚠️ ' + (j.error || '지문을 만들지 못했어요.'); return; }
+      var p = j.passage;
+      p.id = 'my-' + Date.now(); p.mine = true; p.no = 0; p.date = today();
+      var my = mine(); my.unshift(p); save(MYP, my.slice(0, 10));
+      files = []; renderThumbs();
+      $('scanMsg').textContent = '✅ 내 지문을 만들었어요. 📌 기억의 못 박기부터 시작해요' + (typeof j.remaining === 'number' ? ' (오늘 남은 횟수 ' + j.remaining + '회)' : '');
+      open(p.id);
+    }).catch(function (e) {
+      $('scanGo').disabled = false; $('scanGo').style.opacity = 1;
+      $('scanMsg').textContent = '⚠️ ' + (e.message || '네트워크 오류예요.');
+    });
+  }
+  function saveMine(p) { var my = mine().map(function (x) { return x.id === p.id ? p : x; }); save(MYP, my); }
+  function renderWordEdit() {
+    $('pWordEdit').innerHTML = S.p.words.map(function (w, i) {
+      return '<div style="display:flex;gap:6px;align-items:center;border-top:1px dashed #e2e8f0;padding:6px 0"><b style="min-width:90px">' + esc(w.w) + '</b>' +
+        '<span style="flex:1;cursor:pointer;color:#277549" onclick="V.editMean(' + i + ')">' + esc(w.m) + ' ✏️</span>' +
+        '<button class="chip" onclick="V.delWord(' + i + ')">✕</button></div>';
+    }).join('');
+    $('pCount').textContent = S.p.words.length;
+  }
+  function editMean(i) {
+    var w = S.p.words[i]; var v = prompt(w.w + ' 의 뜻', w.m);
+    if (v && v.trim()) { w.m = v.trim().slice(0, 40); saveMine(S.p); renderWordEdit(); }
+  }
+  function delWord(i) {
+    if (S.p.words.length <= 3) return alert('단어는 3개 이상 있어야 해요.');
+    S.p.words.splice(i, 1); saveMine(S.p); renderWordEdit();
+    $('pText').innerHTML = S.p.sentences.map(function (s) { return highlight(s.en, S.p.words); }).join(' ');
+  }
+  function delMine(id) {
+    if (!confirm('이 지문을 지울까요?')) return;
+    save(MYP, mine().filter(function (x) { return x.id !== id; })); renderList();
+  }
+
+
+  // ---------- 📌 기억의 못: 릴레이 순간 암기 (3개씩 · N초) ----------
+  function chunks(words) { var c = []; for (var i = 0; i < words.length; i += 3) c.push(words.slice(i, i + 3)); return c; }
+  function sec() { return Number($('secSel').value) || 5; }
+  function startRelay(again) {
+    var words = S.retry ? S.wrong : S.p.words;
+    S.list = chunks(words);
+    S.idx = 0;
+    S.round = again ? S.round + 1 : 1;
+    S.paused = false;
+    $('rPause').textContent = '⏸ 멈춤';
+    $('rDone').classList.add('hide');
+    show('sRelay');
+    if (!again && !S.retry) { S.t0 = Date.now(); S.relayed = true; }
+    playChunk();
+  }
+  function clearTimer() { if (S.timer) { clearTimeout(S.timer); S.timer = null; } }
+  function playChunk() {
+    clearTimer();
+    var c = S.list[S.idx];
+    if (!c) return relayDone();
+    $('rInfo').textContent = '📌 기억의 못 · ' + (S.retry ? '틀린 단어 ' : '') + S.round + '바퀴 · ' + (S.idx + 1) + ' / ' + S.list.length + ' 묶음';
+    $('rWords').innerHTML = c.map(function (w) { return '<div class="w">' + esc(w.w) + '</div><div class="m">' + esc(w.m) + '</div>'; }).join('');
+    var bar = $('rBar');
+    bar.style.transition = 'none'; bar.style.width = '100%';
+    void bar.offsetWidth;
+    bar.style.transition = 'width ' + sec() + 's linear'; bar.style.width = '0%';
+    S.timer = setTimeout(nextChunk, sec() * 1000);
+  }
+  function nextChunk() { S.idx++; S.paused = false; $('rPause').textContent = '⏸ 멈춤'; if (S.idx >= S.list.length) relayDone(); else playChunk(); }
+  function repeatChunk() { S.paused = false; $('rPause').textContent = '⏸ 멈춤'; playChunk(); }
+  function togglePause() {
+    if (S.paused) { S.paused = false; $('rPause').textContent = '⏸ 멈춤'; playChunk(); return; }
+    S.paused = true; clearTimer();
+    var bar = $('rBar'); var w = getComputedStyle(bar).width; bar.style.transition = 'none'; bar.style.width = w;
+    $('rPause').textContent = '▶ 계속';
+  }
+  function relayDone() {
+    clearTimer();
+    $('rWords').innerHTML = '<div style="font-size:40px">📌</div>';
+    $('rInfo').textContent = S.round + '바퀴 완료';
+    $('rGo').textContent = S.retry ? '자신 있어요 → 다시 다지기' : '자신 있어요 → 문장 독해';
+    $('rDone').classList.remove('hide');
+  }
+  function afterRelay() { if (S.retry) startHarden(); else renderRead(); }
+
+  // ---------- 문장 독해 ----------
+  function todayData() {
+    var t = load(TODAY, null);
+    return t && t.date === today() ? t : { date: today(), titles: [], words: [] };
+  }
+  function addToday(p) {
+    var t = todayData();
+    if (t.titles.indexOf(p.title) < 0) t.titles.push(p.title);
+    var have = {}; t.words.forEach(function (w) { have[w.w.toLowerCase()] = 1; });
+    p.words.forEach(function (w) { if (!have[w.w.toLowerCase()]) t.words.push({ w: w.w, m: w.m }); });
+    save(TODAY, t);
+  }
+  // 중3~고1 심화는 문단 단위 독해 (전체 해석 + 요지 한 문장)
+  // 문단 단위 독해: 중3~고1 심화, 고2~3 전체
+  function isParagraph(p) { return p.readMode === 'paragraph' || p.band === 'h23' || (p.band === 'm3h1' && p.level === 'adv'); }
+  function renderReadParagraph() {
+    var ko = S.p.sentences.map(function (x) { return x.ko; }).join(' ');
+    var checks = function (k) { return '<div class="row" style="margin-top:6px"><button class="chip" onclick="V.selfCheck(\'' + k + '\',1,this)">⭕ 맞았어요</button><button class="chip" onclick="V.selfCheck(\'' + k + '\',0,this)">🔁 다시 볼래요</button></div>'; };
+    $('readBox').innerHTML =
+      '<div class="muted" style="margin-bottom:8px">📑 <b>문단 단위 독해</b> · 문장 하나하나보다 글 전체의 흐름을 잡아요.</div>' +
+      '<div class="passage" style="font-size:15px">' + S.p.sentences.map(function (x) { return highlight(x.en, S.p.words); }).join(' ') + '</div>' +
+      '<div style="font-weight:900;margin-top:14px">① 문단 전체 해석</div>' +
+      '<textarea id="tap" placeholder="문단 전체를 자연스러운 우리말로 옮겨 보세요" style="min-height:110px"></textarea>' +
+      '<button class="chip" style="margin-top:6px" onclick="V.reveal(\'p\')">해석 보기</button>' +
+      '<div class="ko" id="kop">' + esc(ko) + checks('p') +
+      '<details style="margin-top:8px"><summary style="cursor:pointer;font-size:13px">문장별 해석 펼쳐 보기</summary>' +
+      S.p.sentences.map(function (x, i) { return '<div style="margin-top:6px;font-size:13px">' + (i + 1) + '. ' + esc(x.ko) + '</div>'; }).join('') + '</details></div>' +
+      '<div style="font-weight:900;margin-top:16px">② 이 글의 요지를 한 문장으로</div>' +
+      '<textarea id="tag" placeholder="이 글이 말하려는 핵심은?"></textarea>' +
+      '<button class="chip" style="margin-top:6px" onclick="V.reveal(\'g\')">요지 보기</button>' +
+      '<div class="ko" id="kog">' + esc(S.p.gist || '(요지 예시가 없어요. 선생님과 함께 확인해 보세요.)') + checks('g') + '</div>';
+    S.readMarks = {};
+    show('sRead');
+  }
+  function renderRead() {
+    S.ai = {};
+    if (S.p && !S.p.memo) addToday(S.p);
+    $('readGuide').innerHTML = isParagraph(S.p)
+      ? '문단 전체를 해석하고 <b>요지</b>를 한 문장으로 써 본 뒤, 보기와 맞춰 <b>먼저 스스로 판단</b>해요. 그다음 🤖 AI가 두 번째 의견을 줘요.'
+      : '문장마다 해석을 써 보고, <b>해석 보기</b>로 맞춰 본 뒤 <b>먼저 스스로 판단</b>해요. 그다음 🤖 AI가 두 번째 의견을 줘요.';
+    $('readGuide').innerHTML += '<div style="margin-top:6px;font-size:11px">※ AI 의견을 위해 내가 쓴 해석만 AI(구글 Gemini)로 보내요. 이름 등 개인정보는 보내지 않아요.</div>';
+    if (isParagraph(S.p)) return renderReadParagraph();
+    $('readBox').innerHTML = S.p.sentences.map(function (s, i) {
+      return '<div class="sent"><div style="font-weight:700">' + (i + 1) + '. ' + highlight(s.en, S.p.words) + '</div>' +
+        '<textarea id="ta' + i + '" placeholder="내 해석을 써 보세요"></textarea>' +
+        '<button class="chip" style="margin-top:6px" onclick="V.reveal(' + i + ')">해석 보기</button>' +
+        '<div class="ko" id="ko' + i + '">' + esc(s.ko) +
+        '<div class="row" style="margin-top:6px"><button class="chip" onclick="V.selfCheck(' + i + ',1,this)">⭕ 맞았어요</button><button class="chip" onclick="V.selfCheck(' + i + ',0,this)">🔁 다시 볼래요</button></div></div></div>';
+    }).join('');
+    S.readMarks = {};
+    show('sRead');
+  }
+  function reveal(i) { $('ko' + i).style.display = 'block'; }
+  // ① 학생이 먼저 ⭕/🔁 판단(바꿀 수 없음) → ② AI 두 번째 의견 → ③ 일치 여부를 자기평가 정확도로 기록
+  var VERDICT = { good: '⭕ 잘했어요', almost: '🔺 거의 맞아요', retry: '🔁 다시 보면 좋아요' };
+  function gradeTarget(i) {
+    if (i === 'p') return { kind: 'paragraph', en: S.p.sentences.map(function (x) { return x.en; }).join(' '), model: S.p.sentences.map(function (x) { return x.ko; }).join(' '), ta: 'tap' };
+    if (i === 'g') return { kind: 'gist', en: S.p.sentences.map(function (x) { return x.en; }).join(' '), model: S.p.gist || '', ta: 'tag' };
+    return { kind: 'sentence', en: S.p.sentences[i].en, model: S.p.sentences[i].ko, ta: 'ta' + i };
+  }
+  function selfCheck(i, ok, el) {
+    if (S.readMarks[i] != null) return; // 내 판단은 한 번만
+    S.readMarks[i] = ok;
+    Array.prototype.forEach.call(el.parentNode.children, function (b) { b.disabled = true; b.style.opacity = b === el ? 1 : .4; });
+    el.classList.add('on');
+    var box = document.createElement('div');
+    box.style.cssText = 'margin-top:8px;padding:9px 10px;border-radius:10px;background:#f8fafc;border:1px dashed #cbd5e1;font-size:13px;color:#334155';
+    el.parentNode.parentNode.appendChild(box);
+    var t = gradeTarget(i);
+    var user = ($(t.ta) && $(t.ta).value || '').trim();
+    if (!user) { box.textContent = '🤖 해석을 써 두었다면 AI 의견도 받을 수 있어요. (이번엔 내 판단만 기록돼요)'; return; }
+    box.innerHTML = '🤖 AI 채점 중…<div style="margin-top:4px;color:#92400e;font-weight:800">💭 AI 채점을 기다리는 동안 처음 접한 단어를 떠올려 보세요.</div>';
+    S.ai = S.ai || {};
+    fetch(API + '/api/voca/grade', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sd: sd, kind: t.kind, en: t.en, model: t.model, user: user, words: S.p.words })
+    }).then(function (r) {
+      return r.text().then(function (t) {
+        try { return JSON.parse(t); } catch (e) { return { success: false, error: '서버 응답 오류 (HTTP ' + r.status + ') — 관리자 확인이 필요해요.' }; }
+      });
+    }).then(function (j) {
+      if (!j.success) { box.textContent = '🤖 ' + (j.error || 'AI 의견을 받지 못했어요.') + (j.detail ? ' [' + String(j.detail).slice(0, 80) + ']' : ''); return; }
+      var pass = j.verdict !== 'retry';
+      var agree = (ok === 1) === pass;
+      S.ai[i] = { self: ok, pass: pass };
+      box.innerHTML = '<b>🤖 AI 의견: ' + VERDICT[j.verdict] + '</b>' + (j.feedback ? '<div style="margin-top:3px">' + esc(j.feedback) + '</div>' : '') +
+        '<div style="margin-top:5px;font-weight:800;color:' + (agree ? '#047857' : '#b45309') + '">' +
+        (agree ? '✅ 내 판단과 같아요' : (ok === 1 ? '🤔 나는 맞았다고 했지만 AI는 다시 보자고 해요' : '🤔 나는 다시 볼래요 했지만 AI는 잘했다고 해요')) + '</div>';
+    }).catch(function () { box.textContent = '🤖 네트워크 오류로 AI 의견을 받지 못했어요.'; });
+  }
+  function aiStats() {
+    var a = S.ai || {}, n = 0, agree = 0, lenient = 0, strict = 0;
+    Object.keys(a).forEach(function (k) {
+      n++;
+      var selfOk = a[k].self === 1;
+      if (selfOk === a[k].pass) agree++; else if (selfOk) lenient++; else strict++;
+    });
+    return { n: n, agree: agree, lenient: lenient, strict: strict };
+  }
+
+  // ---------- 🔨 기억의 못 다지기 ----------
+  function goHarden() { if (!S.t0) S.t0 = Date.now(); startHarden(); }
+  // 영어→한글, 한글→영어 4지선다 (간단하고 부담 없이)
+  function startHarden() {
+    S.place = 'choice';
+    var pool = S.retry ? S.wrong : S.p.words;
+    var all = D.passages.concat(mine()).reduce(function (a, p) { return a.concat(p.words); }, []);
+    function q(w, dir) {
+      if (dir === 'en2ko') {
+        var o = shuffle(all.filter(function (x) { return x.m !== w.m; })).slice(0, 3).map(function (x) { return x.m; });
+        return { w: w, dir: dir, ans: w.m, opts: shuffle(o.concat([w.m])) };
+      }
+      var e = shuffle(all.filter(function (x) { return x.w !== w.w; })).slice(0, 3).map(function (x) { return x.w; });
+      return { w: w, dir: dir, ans: w.w, opts: shuffle(e.concat([w.w])) };
+    }
+    // 1단계 영어→한글, 2단계 한글→영어
+    S.test = shuffle(pool).map(function (w) { return q(w, 'en2ko'); }).concat(shuffle(pool).map(function (w) { return q(w, 'ko2en'); }));
+    S.ti = 0; S.correct = 0; S.wrongSet = {};
+    S.testStart = Date.now();
+    if (!S.t0) S.t0 = Date.now();
+    show('sTest');
+    renderQ();
+  }
+  function renderQ() {
+    var q = S.test[S.ti];
+    if (!q) return finish();
+    var half = S.test.length / 2;
+    var stage = q.dir === 'en2ko' ? '1단계 영어 → 한글' : '2단계 한글 → 영어';
+    $('tInfo').textContent = '🔨 ' + stage + ' · ' + ((S.ti % half) + 1) + ' / ' + half;
+    S.answered = false;
+    $('tWord').innerHTML = q.dir === 'en2ko' ? esc(q.w.w) : '<span style="font-size:22px;color:#2F8A57">' + esc(q.w.m) + '</span>';
+    $('tOpts').innerHTML = q.opts.map(function (o, i) { return '<button class="opt" onclick="V.pick(' + i + ',this)">' + esc(o) + '</button>'; }).join('');
+  }
+  function pick(i, el) {
+    if (S.answered) return;
+    var q = S.test[S.ti];
+    var ok = q.opts[i] === q.ans;
+    Array.prototype.forEach.call($('tOpts').children, function (b, k) { b.disabled = true; if (q.opts[k] === q.ans) b.classList.add('right'); });
+    if (!ok) el.classList.add('wrong');
+    record(ok, ok ? 450 : 1100);
+  }
+  function record(ok, wait) {
+    S.answered = true;
+    var q = S.test[S.ti];
+    if (ok) S.correct++; else S.wrongSet[q.w.w] = q.w;
+    setTimeout(function () { S.ti++; renderQ(); }, wait);
+  }
+
+  // ---------- 결과 · 기록 ----------
+  function finish() {
+    var total = S.test.length;
+    var pct = total ? Math.round(S.correct / total * 100) : 0;
+    var secs = Math.round((Date.now() - (S.retry ? S.testStart : S.t0)) / 1000);
+    var marks = S.readMarks || {};
+    var readTotal = !S.retry && S.relayed ? (isParagraph(S.p) ? 2 : S.p.sentences.length) : 0;
+    var readOk = Object.keys(marks).filter(function (k) { return marks[k] === 1; }).length;
+    var wrong = Object.keys(S.wrongSet).map(function (k) { return S.wrongSet[k]; });
+    var st = S.retry ? { n: 0 } : aiStats();
+    var words = S.retry ? S.wrong : S.p.words;
+    S.lastOk = words.filter(function (w) { return !S.wrongSet[w.w]; });
+    S.lastWrong = wrong;
+    $('resPct').textContent = pct + '%';
+    $('resInfo').textContent = '영↔한 양방향 ' + S.correct + ' / ' + total + '문제 · ' + Math.floor(secs / 60) + '분 ' + (secs % 60) + '초' +
+      (readTotal ? (isParagraph(S.p) ? ' · 문단 독해·요지 ' : ' · 독해 자기체크 ') + readOk + '/' + readTotal : '') + (S.round > 1 ? ' · 못 박기 ' + S.round + '바퀴' : '') +
+      (st.n ? ' · 🎯 자기평가 정확도 ' + Math.round(st.agree / st.n * 100) + '% (' + st.agree + '/' + st.n + ')' : '');
+    $('resWrong').innerHTML = wrong.map(function (w) { return '<span>' + esc(w.w) + ' = ' + esc(w.m) + '</span>'; }).join('');
+    $('resWrongWrap').classList.toggle('hide', !wrong.length);
+    $('btnWrong').classList.toggle('hide', !wrong.length);
+    if (!S.retry && !S.p.memo) { var done = load(DONE, {}); done[S.p.id] = pct; save(DONE, done); }
+
+    $('resSaved').textContent = '';
+    if (sd) {
+      fetch(API + '/api/voca', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sd: sd, passageId: S.p.id, title: S.p.title, retry: S.retry, total: total, correct: S.correct, secs: secs, rounds: S.round || 0, mode: S.place, readOk: readOk, readTotal: readTotal, selfN: st.n || 0, agreeN: st.agree || 0, lenientN: st.lenient || 0, strictN: st.strict || 0, wrong: wrong.map(function (w) { return w.w; }) })
+      }).then(function (r) { return r.json(); }).then(function (j) {
+        $('resSaved').textContent = j.success ? '✅ 선생님 상담자료에 자동으로 기록됐어요.' : (j.error || '');
+      }).catch(function () {});
+    }
+    S.wrong = wrong;
+    show('sResult');
+  }
+  function retryWrong() { if (!S.wrong || !S.wrong.length) return; S.retry = true; S.round = 0; startRelay(); }
+
+  // ---------- 외운 단어 보내기 (저장은 학생이 직접) ----------
+  function shareText() {
+    var t = '📒 내 단어장 · ' + today() + '\n' + S.p.title + '\n';
+    if (S.lastOk && S.lastOk.length) t += '\n✅ 외운 단어\n' + S.lastOk.map(function (x) { return '- ' + x.w + ' : ' + x.m; }).join('\n') + '\n';
+    if (S.lastWrong && S.lastWrong.length) t += '\n🔁 다시 다질 단어\n' + S.lastWrong.map(function (x) { return '- ' + x.w + ' : ' + x.m; }).join('\n') + '\n';
+    return t;
+  }
+  // 바쁠 때 한 번에: 복사 + 앱 열기 (붙여넣기·저장은 학생이 직접)
+  var isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise(function (resolve, reject) {
+      var ta = $('shareText'); ta.select(); ta.setSelectionRange(0, text.length);
+      var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+      ok ? resolve() : reject();
+    });
+  }
+  function quickSend(where) {
+    var text = $('shareText').value;
+    copyText(text).then(function () {
+      if (where === 'kakao') {
+        $('quickMsg').textContent = isMobile
+          ? '✅ 복사했어요. 카카오톡 → 나와의 채팅에서 길게 눌러 붙여넣기 하세요.'
+          : '✅ 복사했어요. PC 카카오톡 → 나와의 채팅에서 Ctrl+V 하세요.';
+        if (isMobile) location.href = 'kakaotalk://launch';
+      } else {
+        $('quickMsg').textContent = '✅ 복사했어요. 네이버 메모에서 새 메모를 열고 붙여넣기 → 저장하세요.';
+        window.open('https://memo.naver.com/', '_blank');
+      }
+    }, function () {
+      $('quickMsg').textContent = '자동 복사가 안 돼요. 위 단어장을 길게 눌러(Ctrl+A → Ctrl+C) 직접 복사해 주세요.';
+    });
+  }
+
+  // 정리된 단어장 보여 주기 — 복사·붙여넣기·저장은 학생이 직접 (능동적인 마무리)
+  function share() {
+    $('shareBox').classList.remove('hide');
+    $('shareText').value = shareText();
+    $('quickMsg').textContent = '';
+    $('shareBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  // "홈 화면에 추가" — Android/Chrome 은 beforeinstallprompt 를 잡아 버튼을 보여 주고,
+  // iPhone Safari 는 공유 → 홈 화면에 추가 팁 한 줄만 보여 준다.
+  var deferredInstall = null;
+  function showEl(el, on) { el.hidden = !on; }
+  function isStandaloneMode() {
+    try {
+      if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true;
+      if (window.navigator && window.navigator.standalone === true) return true;
+    } catch (e) {}
+    return false;
+  }
+  function isIosSafari() {
+    var ua = (window.navigator && window.navigator.userAgent) || '';
+    var isIos = /iPhone|iPad|iPod/.test(ua);
+    var isOther = /CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|KAKAOTALK|Instagram|FBAN|FBAV|NAVER|DaumApps/i.test(ua);
+    return isIos && /Safari\//.test(ua) && !isOther;
+  }
+  function setupInstallPrompt() {
+    var card = $('installCard');
+    var btn = $('btnInstall');
+    var tip = $('iosInstallTip');
+    if (!card || !btn || !tip) return;
+    if (isStandaloneMode()) { showEl(card, false); return; }
+    if (isIosSafari()) { showEl(tip, true); showEl(card, true); }
+    window.addEventListener('beforeinstallprompt', function (ev) {
+      ev.preventDefault();
+      deferredInstall = ev;
+      showEl(tip, false);
+      showEl(btn, true);
+      showEl(card, true);
+    });
+    window.addEventListener('appinstalled', function () {
+      deferredInstall = null;
+      showEl(card, false);
+    });
+    btn.addEventListener('click', function () {
+      var ev = deferredInstall;
+      if (!ev) return;
+      deferredInstall = null;
+      showEl(btn, false);
+      try { ev.prompt(); } catch (e) {}
+      if (ev.userChoice && ev.userChoice.then) {
+        ev.userChoice.then(function (choice) {
+          if (choice && choice.outcome === 'accepted') showEl(card, false);
+        }, function () {});
+      }
+    });
+  }
+  // PWA 설치 조건 충족용 서비스 워커 — 실패해도 조용히 넘어간다.
+  function registerServiceWorker() {
+    if (!('serviceWorker' in navigator)) return;
+    try {
+      var p = navigator.serviceWorker.register('/voca-sw.js', { scope: '/voca' });
+      if (p && p.catch) p.catch(function () {});
+    } catch (e) {}
+  }
+
+  window.V = {
+    show: show, open: open, setBand: function (b) { S.band = b; renderList(); }, setLevel: function (l) { S.level = l; renderList(); },
+    startRelay: startRelay, nextChunk: nextChunk, repeatChunk: repeatChunk, togglePause: togglePause, afterRelay: afterRelay,
+    reveal: reveal, selfCheck: selfCheck, goHarden: goHarden, startHarden: startHarden, pick: pick,
+    retryWrong: retryWrong, share: share, memoHarden: memoHarden, quickSend: quickSend,
+    pickFiles: pickFiles, removeFile: removeFile, scan: scan, editMean: editMean, delWord: delWord, delMine: delMine
+  };
+
+  if (API) $('homeLink').href = location.origin + '/';
+  if (sd) {
+    fetch(API + '/api/diag/info?sd=' + encodeURIComponent(sd)).then(function (r) { return r.json(); }).then(function (j) {
+      if (j.success) $('who').textContent = '👤 ' + j.studentName + ' 학생 · ' + j.academyName + ' (결과가 선생님 상담자료에 자동 기록돼요)';
+    }).catch(function () {});
+  }
+  setupInstallPrompt();
+  registerServiceWorker();
+  show('sList');
+})();
+</script>
+</body>
+</html>

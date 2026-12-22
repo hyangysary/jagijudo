@@ -1,0 +1,33 @@
+{
+  "id": "/voca",
+  "name": "향기살이 자기주도학습관 영단어",
+  "short_name": "향기살이 영단어",
+  "description": "향기살이 자기주도학습관의 영단어 스피드 암기 — 5초 릴레이 순간 암기 · 독해 · 다지기",
+  "lang": "ko",
+  "start_url": "/voca",
+  "scope": "/voca",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FCFCF9",
+  "theme_color": "#24503B",
+  "icons": [
+    {
+      "src": "/voca-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/voca-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/voca-icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
