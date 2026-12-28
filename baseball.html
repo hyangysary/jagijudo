@@ -500,6 +500,126 @@
     50% { opacity: 1; }
   }
 
+  /* ==== 추리 메모판 (100% 수동 · 자리별 예측 체크 + 예정 투구) ==== */
+  .memo-card { padding: 4px 8px 10px; }
+  .memo-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    min-height: 44px;
+    padding: 6px 4px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--ink);
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .memo-toggle-title { font-size: 14px; font-weight: 900; }
+  .memo-toggle-chev { color: var(--green-d); font-size: 12px; font-weight: 800; white-space: nowrap; }
+  .memo-body { padding-top: 2px; }
+  .memo-sec { padding: 8px 6px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
+  .memo-sec + .memo-sec { margin-top: 8px; }
+  .memo-sec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 2px 8px; }
+  .memo-sec-title { color: var(--ink); font-size: 13px; font-weight: 900; }
+  .memo-mini {
+    min-height: 32px;
+    padding: 2px 10px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .memo-mini:hover { background: var(--tint); color: var(--ink); }
+  .memo-mini.armed { border-color: var(--danger); background: #FBE6E2; color: var(--danger); }
+  .memo-slots { display: flex; justify-content: center; gap: 8px; margin: 0 0 10px; }
+  .memo-slot {
+    width: 44px;
+    height: 48px;
+    padding: 0;
+    border: 1.5px dashed #C3D8CB;
+    border-radius: 12px;
+    background: #fff;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: inherit;
+    font-size: 22px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+  .memo-slot.filled { border-style: solid; border-color: var(--green); background: var(--tint); }
+  .memo-slot.active { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(231, 197, 123, .55); }
+  .memo-slot.filled.active { background: var(--cream); }
+  .memo-pad { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+  .memo-key {
+    min-height: 40px;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 2px 0 rgba(30, 61, 43, .08);
+  }
+  .memo-key:active:not(:disabled) { transform: translateY(1px); }
+  .memo-key:disabled { opacity: .28; box-shadow: none; cursor: default; }
+  .memo-key.current { border-color: var(--green); background: var(--tint); }
+  .memo-key-del { grid-column: span 5; min-height: 34px; font-size: 15px; }
+  .memo-grid { display: flex; flex-direction: column; gap: 4px; }
+  .memo-row { display: grid; grid-template-columns: 28px repeat(10, minmax(0, 1fr)); gap: 2px; align-items: stretch; }
+  .memo-row-label { display: flex; align-items: center; color: var(--ink); font-size: 10.5px; font-weight: 900; white-space: nowrap; }
+  .mc {
+    position: relative;
+    height: 36px;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: #fff;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .mc:active:not(:disabled) { transform: translateY(1px); }
+  .mc.cand { border-color: var(--green); background: #E3F5EA; color: #1F6A43; font-weight: 900; box-shadow: inset 0 0 0 1px var(--green); }
+  .mc.cand::after { content: "○"; position: absolute; top: 1px; right: 2px; color: var(--green-d); font-size: 7.5px; font-weight: 900; line-height: 1; }
+  .mc.out { border-color: #E6E2D7; background: #F6F5F0; color: #A8B2AC; text-decoration: line-through; }
+  .mc.out::after { content: "✕"; position: absolute; top: 1px; right: 2px; color: var(--danger); font-size: 7.5px; font-weight: 900; line-height: 1; text-decoration: none; }
+  .mc.mc-off { border-style: dashed; border-color: #E6E2D7; background: #FAF9F5; color: #C9D1CC; cursor: default; }
+  .memo-legend { margin: 8px 2px 0; color: var(--muted); font-size: 10.5px; text-align: right; }
+  .staged-load {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 38px;
+    margin: 0 0 8px;
+    padding: 6px 12px;
+    border: 1px dashed var(--gold);
+    border-radius: 12px;
+    background: var(--cream);
+    color: #6C4F12;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .staged-load:hover { background: #FFF3D6; }
+
   .hist-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
   .hist-head .card-title { margin-bottom: 0; }
   .hist-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -772,6 +892,7 @@
       </section>
 
       <div class="card" id="playInputArea">
+        <button type="button" id="btnStagedLoad" class="staged-load" hidden></button>
         <div class="slots" id="guessSlots" aria-label="투구할 숫자 칸"></div>
         <div class="keypad" id="guessKeypad"></div>
         <button type="button" id="btnPitch" class="btn primary big" disabled>⚾ 투구</button>
@@ -779,6 +900,32 @@
       <div class="card wait-turn" id="playWaitArea" hidden>
         <div class="thinking" id="playThinking">짝꿍이 생각 중…</div>
         <p class="muted" id="playWaitSub">짝꿍의 투구가 끝나면 내 차례가 돼요.</p>
+      </div>
+
+      <!-- 추리 메모판: 상대 투구 동안 펼쳐지고, 내 차례에는 접힌 토글로 (100% 수동 메모) -->
+      <div class="card memo-card" id="memoCard" hidden>
+        <button type="button" class="memo-toggle" id="btnMemoToggle" aria-expanded="false" aria-controls="memoBody">
+          <span class="memo-toggle-title">📝 추리 메모판</span>
+          <span class="memo-toggle-chev" id="memoToggleChev">펼치기 ▾</span>
+        </button>
+        <div class="memo-body" id="memoBody" hidden>
+          <div class="memo-sec" id="memoStagedSec">
+            <div class="memo-sec-head">
+              <span class="memo-sec-title">예정 투구</span>
+              <button type="button" class="memo-mini" id="btnStagedClear">비우기</button>
+            </div>
+            <div class="memo-slots" id="memoSlots" aria-label="예정 투구 칸"></div>
+            <div class="memo-pad" id="memoPad"></div>
+          </div>
+          <div class="memo-sec" id="memoGridSec">
+            <div class="memo-sec-head">
+              <span class="memo-sec-title">자리별 예측 체크</span>
+              <button type="button" class="memo-mini" id="btnMemoReset">메모 초기화</button>
+            </div>
+            <div class="memo-grid" id="memoGrid"></div>
+            <p class="memo-legend">탭: 후보 ○ → 제외 ✕ → 해제</p>
+          </div>
+        </div>
       </div>
 
       <div class="card">
@@ -910,6 +1057,19 @@
   var deferredInstall = null;
   var statsData = null;
   var statsFetched = false;
+
+  // ==== 추리 메모판 상태 (방 코드별 localStorage에 저장) ====
+  var MEMO_PREFIX = 'baseball_memo_v1_';
+  var MEMO_RESET_ARM_MS = 2600;
+  var memoCode = null;
+  var memoDigits = 0;
+  var memoMarks = [];
+  var memoStaged = [];
+  var memoActive = 0;
+  var memoOpen = false;
+  var memoTurnKey = '';
+  var memoResetArmed = false;
+  var memoResetTimer = null;
 
   function $(id) { return document.getElementById(id); }
 
@@ -1114,6 +1274,11 @@
   function handleFatal(status, data) {
     var code = data && data.code;
     if (status === 410 || (status === 404 && code === 'no_room')) {
+      var deadCode = (session && session.code) || (state && state.code) || memoCode;
+      if (deadCode) removeMemoStorage(deadCode);
+      if (memoCode && deadCode && memoCode === String(deadCode)) {
+        memoCode = null; memoDigits = 0; memoMarks = []; memoStaged = []; memoActive = 0; memoOpen = false; memoTurnKey = '';
+      }
       clearSession();
       pendingResume = null;
       show($('btnResume'), false);
@@ -1504,6 +1669,7 @@
       buildKeypad($('guessKeypad'), guessInput, digits, addGuessDigit, removeGuessDigit);
       $('btnPitch').disabled = acting || !isValidInput(guessInput, digits);
     }
+    renderMemo();
     renderHistoryInto($('playHistMe'), $('playHistOpp'), $('playHistCount'));
     tickClocks();
   }
@@ -1523,6 +1689,379 @@
     if (!guessInput.length) return;
     guessInput.pop();
     render();
+  }
+
+  // ==== 추리 메모판 (100% 수동 · 자동 추리/힌트 없음) ====
+  // 상대가 투구하는 동안 1~N자리 자리별 예측(후보 ○ / 제외 ✕)과 다음에 던질 예정 투구를
+  // 손으로 적어 두는 판. 투구 결과(S/B/OUT)나 기록은 읽지 않고, 자동 표시·추천 계산도 하지 않는다.
+  function memoKeyOf(code) { return MEMO_PREFIX + String(code); }
+
+  function blankMarks(digits) {
+    var out = [];
+    for (var i = 0; i < digits; i++) {
+      var row = [];
+      for (var d = 0; d < 10; d++) row.push(0);
+      out.push(row);
+    }
+    return out;
+  }
+
+  function blankStaged(digits) {
+    var out = [];
+    for (var i = 0; i < digits; i++) out.push('');
+    return out;
+  }
+
+  // 게임 입력 규칙만 그대로 따른다: 첫 자리 0 금지 · 중복 금지 (전략 힌트 아님)
+  function sanitizeStaged() {
+    var seen = {};
+    for (var i = 0; i < memoDigits; i++) {
+      var c = memoStaged[i];
+      if (!c || !/^[0-9]$/.test(c)) { memoStaged[i] = ''; continue; }
+      if (i === 0 && c === '0') { memoStaged[i] = ''; continue; }
+      if (seen[c]) { memoStaged[i] = ''; continue; }
+      seen[c] = true;
+    }
+  }
+
+  function loadMemo(code, digits) {
+    memoCode = String(code);
+    memoDigits = digits;
+    memoMarks = blankMarks(digits);
+    memoStaged = blankStaged(digits);
+    memoActive = 0;
+    var raw = null;
+    try { raw = window.localStorage.getItem(memoKeyOf(memoCode)); } catch (e) { raw = null; }
+    if (raw) {
+      try {
+        var data = JSON.parse(raw);
+        if (data && typeof data === 'object') {
+          if (Array.isArray(data.marks)) {
+            for (var i = 0; i < digits && i < data.marks.length; i++) {
+              var src = data.marks[i];
+              if (!Array.isArray(src)) continue;
+              for (var d = 0; d < 10 && d < src.length; d++) {
+                var v = Number(src[d]);
+                if (v === 1 || v === 2) memoMarks[i][d] = v;
+              }
+            }
+          }
+          if (Array.isArray(data.staged)) {
+            for (var j = 0; j < digits && j < data.staged.length; j++) {
+              var ch = (data.staged[j] === null || data.staged[j] === undefined) ? '' : String(data.staged[j]);
+              memoStaged[j] = /^[0-9]$/.test(ch) ? ch : '';
+            }
+          }
+        }
+      } catch (e) {}
+    }
+    if (memoDigits > 0) memoMarks[0][0] = 0; // 첫 자리 0은 규칙상 불가
+    sanitizeStaged();
+  }
+
+  function resizeMemo(digits) {
+    var marks = blankMarks(digits);
+    for (var i = 0; i < digits && i < memoMarks.length; i++) {
+      for (var d = 0; d < 10; d++) marks[i][d] = memoMarks[i][d];
+    }
+    var staged = blankStaged(digits);
+    for (var j = 0; j < digits && j < memoStaged.length; j++) staged[j] = memoStaged[j];
+    memoMarks = marks;
+    memoStaged = staged;
+    memoDigits = digits;
+    memoActive = Math.max(0, Math.min(memoActive, Math.max(0, digits - 1)));
+    if (digits > 0) memoMarks[0][0] = 0;
+    sanitizeStaged();
+  }
+
+  function ensureMemoForState(next) {
+    var code = String(next.code || '');
+    var digits = Number(next.digits) || 3;
+    if (memoCode !== code) { loadMemo(code, digits); return; }
+    if (memoDigits !== digits) resizeMemo(digits);
+  }
+
+  function saveMemo() {
+    if (!memoCode) return;
+    try {
+      window.localStorage.setItem(memoKeyOf(memoCode), JSON.stringify({
+        v: 1,
+        digits: memoDigits,
+        marks: memoMarks,
+        staged: memoStaged
+      }));
+    } catch (e) {}
+  }
+
+  function removeMemoStorage(code) {
+    if (!code) return;
+    try { window.localStorage.removeItem(memoKeyOf(code)); } catch (e) {}
+  }
+
+  function resetMemoAll() {
+    if (!memoCode) return;
+    memoMarks = blankMarks(memoDigits);
+    memoStaged = blankStaged(memoDigits);
+    memoActive = 0;
+    disarmMemoReset();
+    saveMemo();
+  }
+
+  function memoHasContent() {
+    for (var i = 0; i < memoDigits; i++) {
+      if (memoStaged[i]) return true;
+      for (var d = 0; d < 10; d++) {
+        if (memoMarks[i][d]) return true;
+      }
+    }
+    return false;
+  }
+
+  function isStagedCompleteValid() {
+    if (memoDigits < 3 || memoStaged.length !== memoDigits) return false;
+    var arr = memoStaged.slice();
+    for (var i = 0; i < arr.length; i++) {
+      if (!/^[0-9]$/.test(String(arr[i] || ''))) return false;
+    }
+    return isValidInput(arr, memoDigits);
+  }
+
+  // 예정 투구의 앞쪽부터 이어진 숫자(예: 12_4 → 12). 한 칸이라도 비면 거기서 멈춘다.
+  function stagedPrefix() {
+    var out = '';
+    for (var i = 0; i < memoDigits; i++) {
+      var c = memoStaged[i];
+      if (!c) break;
+      out += c;
+    }
+    if (!out) return '';
+    if (out.charAt(0) === '0') return '';
+    var seen = {};
+    for (var j = 0; j < out.length; j++) {
+      if (seen[out.charAt(j)]) return out.slice(0, j);
+      seen[out.charAt(j)] = true;
+    }
+    return out;
+  }
+
+  function stagedPatternText() {
+    var out = '';
+    for (var i = 0; i < memoDigits; i++) out += (memoStaged[i] || '_');
+    return out;
+  }
+
+  function renderMemoSlots() {
+    var box = $('memoSlots');
+    if (!box) return;
+    var sig = memoStaged.join('') + '|' + memoActive + '|' + memoDigits;
+    if (box.getAttribute('data-sig') === sig) return;
+    box.setAttribute('data-sig', sig);
+    clear(box);
+    for (var i = 0; i < memoDigits; i++) {
+      var c = memoStaged[i] || '';
+      var b = el('button', 'memo-slot' + (c ? ' filled' : '') + (i === memoActive ? ' active' : ''), c);
+      b.type = 'button';
+      b.setAttribute('aria-label', (i + 1) + '번째 자리 예정 투구' + (c ? ' ' + c : ' 비어 있음'));
+      if (i === memoActive) b.setAttribute('aria-current', 'true');
+      (function (idx) {
+        b.addEventListener('click', function () { memoActive = idx; renderMemo(); });
+      })(i);
+      box.appendChild(b);
+    }
+  }
+
+  function renderMemoPad() {
+    var box = $('memoPad');
+    if (!box) return;
+    var active = Math.max(0, Math.min(memoActive, Math.max(0, memoDigits - 1)));
+    var sig = memoStaged.join('') + '|' + active + '|' + memoDigits;
+    if (box.getAttribute('data-sig') === sig) return;
+    box.setAttribute('data-sig', sig);
+    clear(box);
+    for (var d = 0; d <= 9; d++) {
+      var ch = String(d);
+      var disabled = (active === 0 && ch === '0');
+      if (!disabled) {
+        for (var j = 0; j < memoDigits; j++) {
+          if (j !== active && memoStaged[j] === ch) { disabled = true; break; }
+        }
+      }
+      var b = el('button', 'memo-key' + (memoStaged[active] === ch ? ' current' : ''), ch);
+      b.type = 'button';
+      b.disabled = disabled;
+      b.setAttribute('aria-label', ch);
+      (function (digit) {
+        b.addEventListener('click', function () { stageDigit(digit); });
+      })(ch);
+      box.appendChild(b);
+    }
+    var del = el('button', 'memo-key memo-key-del', '⌫');
+    del.type = 'button';
+    del.setAttribute('aria-label', '예정 투구 한 칸 지우기');
+    del.addEventListener('click', stageDelete);
+    box.appendChild(del);
+  }
+
+  function memoMarkName(st) {
+    return st === 1 ? '후보' : (st === 2 ? '제외' : '표시 없음');
+  }
+
+  function renderMemoGrid() {
+    var grid = $('memoGrid');
+    if (!grid) return;
+    var sig = memoDigits + '|' + JSON.stringify(memoMarks);
+    if (grid.getAttribute('data-sig') === sig) return;
+    grid.setAttribute('data-sig', sig);
+    clear(grid);
+    for (var p = 0; p < memoDigits; p++) {
+      var row = el('div', 'memo-row');
+      row.appendChild(el('span', 'memo-row-label', (p + 1) + '자리'));
+      for (var d = 0; d < 10; d++) {
+        var st = memoMarks[p][d];
+        var blocked = (p === 0 && d === 0);
+        var b = el('button', 'mc' + (st === 1 ? ' cand' : (st === 2 ? ' out' : '')) + (blocked ? ' mc-off' : ''), String(d));
+        b.type = 'button';
+        if (blocked) {
+          b.disabled = true;
+          b.setAttribute('aria-label', '1자리 0 — 첫 자리에는 0이 올 수 없어요');
+        } else {
+          b.setAttribute('aria-label', (p + 1) + '자리 ' + d + ' ' + memoMarkName(st));
+          (function (pos, dig) {
+            b.addEventListener('click', function () { cycleMemoMark(pos, dig); });
+          })(p, d);
+        }
+        row.appendChild(b);
+      }
+      grid.appendChild(row);
+    }
+  }
+
+  function renderStagedLoadChip(myTurn) {
+    var chip = $('btnStagedLoad');
+    if (!chip) return;
+    var pre = myTurn ? stagedPrefix() : '';
+    // 지금 투구 칸이 이미 예정 투구 앞자리로 시작하면 불러오기 칩은 숨긴다.
+    var cur = guessInput.join('');
+    if (!pre || cur.indexOf(pre) === 0) { chip.hidden = true; return; }
+    chip.hidden = false;
+    chip.textContent = '📝 예정 불러오기 · ' + stagedPatternText();
+    chip.setAttribute('aria-label', '예정 투구 ' + stagedPatternText() + ' 불러오기');
+  }
+
+  function renderMemo() {
+    var card = $('memoCard');
+    if (!card) return;
+    var playing = Boolean(state && state.status === 'playing');
+    show(card, playing);
+    if (!playing) return;
+    var myTurn = Number(state.turnSeat) === Number(state.meSeat);
+    var body = $('memoBody');
+    if (body) body.hidden = !memoOpen;
+    var toggle = $('btnMemoToggle');
+    if (toggle) toggle.setAttribute('aria-expanded', memoOpen ? 'true' : 'false');
+    var chev = $('memoToggleChev');
+    if (chev) chev.textContent = memoOpen ? '접기 ▴' : '펼치기 ▾';
+    show($('memoStagedSec'), !myTurn);
+    if (memoOpen) {
+      if (!myTurn) { renderMemoSlots(); renderMemoPad(); }
+      renderMemoGrid();
+    }
+    renderStagedLoadChip(myTurn);
+  }
+
+  function toggleMemo() {
+    memoOpen = !memoOpen;
+    renderMemo();
+  }
+
+  function cycleMemoMark(pos, d) {
+    if (!state || state.status !== 'playing') return;
+    if (pos < 0 || pos >= memoDigits || d < 0 || d > 9) return;
+    if (pos === 0 && d === 0) return;
+    disarmMemoReset();
+    var cur = memoMarks[pos][d];
+    memoMarks[pos][d] = cur === 0 ? 1 : (cur === 1 ? 2 : 0);
+    saveMemo();
+    renderMemoGrid();
+  }
+
+  function stageDigit(d) {
+    if (!state || state.status !== 'playing' || Number(state.turnSeat) === Number(state.meSeat)) return;
+    if (memoDigits < 1) return;
+    var ch = String(d);
+    if (!/^[0-9]$/.test(ch)) return;
+    var i = Math.max(0, Math.min(memoActive, memoDigits - 1));
+    if (i === 0 && ch === '0') return; // 게임 규칙: 첫 자리 0 금지
+    for (var j = 0; j < memoDigits; j++) {
+      if (j !== i && memoStaged[j] === ch) return; // 게임 규칙: 중복 금지
+    }
+    memoStaged[i] = ch;
+    var next = -1;
+    for (var k = 1; k <= memoDigits; k++) {
+      var idx = (i + k) % memoDigits;
+      if (!memoStaged[idx]) { next = idx; break; }
+    }
+    memoActive = next !== -1 ? next : i;
+    saveMemo();
+    renderMemo();
+  }
+
+  function stageDelete() {
+    if (!state || state.status !== 'playing' || Number(state.turnSeat) === Number(state.meSeat)) return;
+    var i = Math.max(0, Math.min(memoActive, Math.max(0, memoDigits - 1)));
+    if (memoStaged[i]) {
+      memoStaged[i] = '';
+    } else {
+      for (var k = 1; k <= memoDigits; k++) {
+        var idx = (i - k + memoDigits * 4) % memoDigits;
+        if (memoStaged[idx]) { memoStaged[idx] = ''; memoActive = idx; break; }
+      }
+    }
+    saveMemo();
+    renderMemo();
+  }
+
+  function clearStaged() {
+    if (!state || state.status !== 'playing') return;
+    memoStaged = blankStaged(memoDigits);
+    memoActive = 0;
+    saveMemo();
+    renderMemo();
+  }
+
+  function loadStagedIntoInput() {
+    if (!state || state.status !== 'playing' || Number(state.turnSeat) !== Number(state.meSeat)) return;
+    var pre = stagedPrefix();
+    if (!pre) return;
+    guessInput = pre.split('');
+    render();
+  }
+
+  function disarmMemoReset() {
+    memoResetArmed = false;
+    if (memoResetTimer) { clearTimeout(memoResetTimer); memoResetTimer = null; }
+    var btn = $('btnMemoReset');
+    if (btn) {
+      btn.textContent = '메모 초기화';
+      btn.classList.remove('armed');
+    }
+  }
+
+  function pressMemoReset() {
+    if (!state || state.status !== 'playing') return;
+    if (!memoResetArmed) {
+      memoResetArmed = true;
+      var btn = $('btnMemoReset');
+      if (btn) { btn.textContent = '한 번 더 누르면 초기화'; btn.classList.add('armed'); }
+      if (memoResetTimer) clearTimeout(memoResetTimer);
+      memoResetTimer = setTimeout(function () { disarmMemoReset(); }, MEMO_RESET_ARM_MS);
+      return;
+    }
+    disarmMemoReset();
+    memoMarks = blankMarks(memoDigits);
+    saveMemo();
+    renderMemoGrid();
+    toast('자리별 메모를 초기화했어요');
   }
 
   function posDots(arr, digits) {
@@ -1685,6 +2224,33 @@
       var changed = !old || old.status !== next.status || Number(old.turnSeat) !== Number(next.turnSeat) || Number(old.totalGuesses) !== Number(next.totalGuesses) || Number(old.meSeat) !== Number(next.meSeat);
       if (changed) guessInput = [];
     }
+
+    // ==== 추리 메모판: 방/자릿수 동기화 · 턴 전환 시 펼침/접힘 · 예정 투구 미리 채우기 ====
+    if (next.status === 'playing') {
+      ensureMemoForState(next);
+      var memoMyTurn = Number(next.turnSeat) === Number(next.meSeat);
+      var memoWasPlaying = Boolean(old && old.status === 'playing');
+      var memoWasMyTurn = memoWasPlaying && Number(old.turnSeat) === Number(old.meSeat);
+      // 상대 차례이면 펼치고, 내 차례이면 접어서 투구 키패드를 가리지 않는다.
+      if (!memoWasPlaying || memoWasMyTurn !== memoMyTurn) memoOpen = !memoMyTurn;
+      var memoTurnNow = String(next.turnSeat) + ':' + Number(next.totalGuesses || 0);
+      if (memoTurnNow !== memoTurnKey) {
+        memoTurnKey = memoTurnNow;
+        // 내 차례가 된 순간에 한 번만: 투구 칸이 비어 있고 예정 투구가 완성돼 있으면 칸에 채워 둔다.
+        // 자동 투구는 하지 않는다 — 플레이어가 ⚾ 투구를 눌러야 던진다.
+        if (memoMyTurn && guessInput.length === 0 && isStagedCompleteValid()) {
+          guessInput = memoStaged.slice();
+          toast('📝 예정 투구를 칸에 채워 뒀어요 — ⚾ 투구만 누르면 돼요');
+        }
+      }
+    } else if (next.status === 'setup') {
+      // 새 판을 준비하는 단계(처음 시작 포함 · '한 판 더')에서는 그 방의 메모·예정 투구를 비운다.
+      if (next.code && memoCode !== String(next.code)) ensureMemoForState(next);
+      if (memoCode && memoHasContent()) resetMemoAll();
+      memoTurnKey = '';
+    } else if (next.status === 'finished') {
+      memoTurnKey = '';
+    }
     if (next.status === 'draw') drawBusy = false;
 
     render();
@@ -1722,6 +2288,12 @@
           secretEditing = true;
           revealUntil = 0;
           drawBusy = false;
+        }
+        if (payload.op === 'guess' && memoCode) {
+          // 실제로 투구했으니 예정 투구 칸은 비운다. 자리별 예측 메모는 그대로 둔다.
+          memoStaged = blankStaged(memoDigits);
+          memoActive = 0;
+          saveMemo();
         }
         applyState(r.data.state);
         return r.data.state;
@@ -2117,6 +2689,9 @@
       if (/^[0-9]$/.test(key)) { ev.preventDefault(); addGuessDigit(key); }
       else if (key === 'Backspace') { ev.preventDefault(); removeGuessDigit(); }
       else if (key === 'Enter') { ev.preventDefault(); if (!$('btnPitch').disabled) submitGuess(); }
+    } else if (state.status === 'playing' && Number(state.turnSeat) !== Number(state.meSeat) && memoOpen) {
+      if (/^[0-9]$/.test(key)) { ev.preventDefault(); stageDigit(key); }
+      else if (key === 'Backspace') { ev.preventDefault(); stageDelete(); }
     }
   }
 
@@ -2320,6 +2895,10 @@
     $('drawCard1').addEventListener('click', function () { chooseCard(1); });
 
     $('btnPitch').addEventListener('click', function () { submitGuess(); });
+    $('btnMemoToggle').addEventListener('click', toggleMemo);
+    $('btnStagedClear').addEventListener('click', clearStaged);
+    $('btnMemoReset').addEventListener('click', pressMemoReset);
+    $('btnStagedLoad').addEventListener('click', loadStagedIntoInput);
     $('btnRematch').addEventListener('click', function () {
       if (acting) return;
       doAction({ op: 'rematch' });
