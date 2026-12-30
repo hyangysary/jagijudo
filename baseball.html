@@ -11,6 +11,21 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="향기살이 숫자야구">
 <meta name="mobile-web-app-capable" content="yes">
+
+<!-- 카카오톡 / SNS 공유 썸네일 메타태그 (OG) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="향기살이 자기주도학습관">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://jagijudo.com/baseball">
+<meta property="og:title" content="⚾ 숫자야구 (2인 대전) | 자기주도학습관">
+<meta property="og:description" content="4자리 방 코드로 친구와 함께 즐기는 2인 실시간 숫자야구. 3~4자리 비밀 숫자를 정하고 번갈아 투구해 먼저 모두 맞혀요.">
+<meta property="og:image" content="https://jagijudo.com/baseball-og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="⚾ 숫자야구 (2인 대전) | 자기주도학습관">
+<meta name="twitter:description" content="4자리 방 코드로 친구와 함께 즐기는 2인 실시간 숫자야구. 3~4자리 비밀 숫자를 정하고 번갈아 투구해 먼저 모두 맞혀요.">
+<meta name="twitter:image" content="https://jagijudo.com/baseball-og.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;900&family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap" rel="stylesheet">
@@ -138,6 +153,17 @@
     word-break: keep-all;
   }
   .hero-card p { margin: 0; color: var(--text); font-size: 13.5px; word-break: keep-all; }
+
+  .hero-banner {
+    margin: 0;
+    border: 1px solid var(--tint2);
+    border-radius: 20px;
+    overflow: hidden;
+    background: var(--board);
+    box-shadow: var(--shadow);
+    line-height: 0;
+  }
+  .hero-banner img { display: block; width: 100%; height: auto; }
 
   .btn {
     display: flex;
@@ -729,6 +755,9 @@
         <button type="button" id="btnInviteInstall" class="btn primary big" hidden>📲 홈 화면에 추가하고 시작</button>
         <button type="button" id="btnInviteSkip" class="btn link-btn invite-skip">그냥 웹에서 할게요</button>
       </div>
+      <figure class="hero-banner">
+        <img src="/baseball-hero.jpg" width="1280" height="802" alt="숫자 야구 — 1 2 3 4 → 1S 0B, 5 6 7 8 → 0S 2B, 9 0 1 2 → 4 STRIKE!" decoding="async" fetchpriority="high">
+      </figure>
       <div class="hero-card">
         <div class="hero-badge">2인 대전 · 로그인 없음</div>
         <h2>친구와 번갈아 공을 던져요</h2>
